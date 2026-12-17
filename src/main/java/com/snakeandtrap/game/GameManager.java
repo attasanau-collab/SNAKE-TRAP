@@ -38,6 +38,7 @@ public class GameManager {
     private String lastSoundCue = null;
     private String lastTriggeredTrapMessage = null;
     private int lastTriggeredTrapTile = 0;
+    private int lastTriggeredTrapCardId = 0;
     private String winnerId = null;
     private String winnerName = null;
     private List<Player> rankings = new ArrayList<>();
@@ -80,6 +81,7 @@ public class GameManager {
         lastSoundCue = null;
         lastTriggeredTrapMessage = null;
         lastTriggeredTrapTile = 0;
+        lastTriggeredTrapCardId = 0;
         winnerId = null;
         winnerName = null;
         rankings.clear();
@@ -371,6 +373,7 @@ public class GameManager {
                 String trapMsg = cardEffect.applyTrapTrigger(triggered, player, owner, this);
                 lastTriggeredTrapMessage = trapMsg;
                 lastTriggeredTrapTile = pos;
+                lastTriggeredTrapCardId = triggered.getCardId();
                 sb.append(" | TRAP! ").append(trapMsg);
                 if (player.getPosition() != pos) {
                     sb.append(resolveLandingEffects(player, depth + 1));
@@ -606,6 +609,7 @@ public class GameManager {
         state.setLastSoundCue(lastSoundCue);
         state.setLastTriggeredTrapMessage(lastTriggeredTrapMessage);
         state.setLastTriggeredTrapTile(lastTriggeredTrapTile);
+        state.setLastTriggeredTrapCardId(lastTriggeredTrapCardId);
 
         List<Player> playerCopies = new ArrayList<>();
         for (Player p : players) {
@@ -630,6 +634,7 @@ public class GameManager {
         lastEventDescription = null;
         lastTriggeredTrapMessage = null;
         lastTriggeredTrapTile = 0;
+        lastTriggeredTrapCardId = 0;
         lastSoundCue = null;
     }
 

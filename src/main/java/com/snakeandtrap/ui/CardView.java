@@ -24,10 +24,10 @@ import javafx.scene.text.TextAlignment;
 public class CardView extends VBox {
 
     public enum Size {
-        // True tall vertical trading-card proportions — crisp, readable, zero truncation
+        // Slimmer, sleeker bottom hand cards so they feel crisp and give the 3D board more room
         PORTRAIT(184, 286, 158, 114, 13.0, 11.5),      // Card Selection & Card Shop
         HAND_PORTRAIT(132, 208, 110, 78, 11.5, 10.5),  // Tall card
-        BOTTOM_HAND(144, 174, 122, 58, 11.5, 10.2),    // 5 crisp horizontal cards in bottom-right
+        BOTTOM_HAND(118, 150, 98, 52, 10.8, 9.6),      // Sleek slim 5 cards in bottom-right
         PREVIEW(226, 326, 196, 136, 14.5, 12.5);       // Large Inspector Preview
 
         final double width;

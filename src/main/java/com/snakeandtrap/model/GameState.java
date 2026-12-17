@@ -34,6 +34,7 @@ public class GameState implements Serializable {
     private String lastSoundCue; // DICE, COIN, LADDER, SNAKE, CARD, TRAP, VICTORY
     private String lastTriggeredTrapMessage;
     private int lastTriggeredTrapTile;
+    private int lastTriggeredTrapCardId;
 
     private List<Player> players = new ArrayList<>();
     private List<Tile> tiles = new ArrayList<>();
@@ -83,6 +84,8 @@ public class GameState implements Serializable {
     public void setLastTriggeredTrapMessage(String lastTriggeredTrapMessage) { this.lastTriggeredTrapMessage = lastTriggeredTrapMessage; }
     public int getLastTriggeredTrapTile() { return lastTriggeredTrapTile; }
     public void setLastTriggeredTrapTile(int lastTriggeredTrapTile) { this.lastTriggeredTrapTile = lastTriggeredTrapTile; }
+    public int getLastTriggeredTrapCardId() { return lastTriggeredTrapCardId; }
+    public void setLastTriggeredTrapCardId(int lastTriggeredTrapCardId) { this.lastTriggeredTrapCardId = lastTriggeredTrapCardId; }
     public List<Player> getPlayers() { return players; }
     public void setPlayers(List<Player> players) { this.players = players; }
     public List<Tile> getTiles() { return tiles; }

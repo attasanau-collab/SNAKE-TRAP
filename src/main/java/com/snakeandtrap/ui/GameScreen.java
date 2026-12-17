@@ -68,6 +68,8 @@ public class GameScreen {
     private CardShopScreen openShopModal;
     private int lastAnimatedRollSignature = -1;
     private boolean autoOpenedShopForCurrentTurn = false;
+    private String lastTriggeredTrapSignature = "";
+    private final com.snakeandtrap.game.CardManager cardCatalog = new com.snakeandtrap.game.CardManager();
 
     public GameScreen(GameState initialState) {
         root = new BorderPane();
@@ -151,7 +153,25 @@ public class GameScreen {
         boardFrame.setAlignment(Pos.CENTER);
         boardFrame.setPadding(new Insets(2, 6, 2, 6));
 
-        VBox centerBox = new VBox(4, trapModeBar, boardFrame);
+        // 3D Camera Orbit Hint + Reset View Button overlaid cleanly at top-right of board
+        Button resetCamBtn = new Button("↺ รีเซ็ตมุมมอง 3D");
+        resetCamBtn.getStyleClass().add("btn-primary");
+        resetCamBtn.setPadding(new Insets(4, 12, 4, 12));
+        resetCamBtn.setStyle("-fx-font-size: 11.5px;");
+        SceneManager.addHoverAnimation(resetCamBtn);
+        resetCamBtn.setOnAction(e -> {
+            SoundManager.playClick();
+            boardCanvas.resetCameraView();
+        });
+
+        Label orbitHint = new Label("ลากเมาส์บนกระดานเพื่อหมุน 360°");
+        orbitHint.setStyle("-fx-text-fill: rgba(203, 213, 225, 0.78); -fx-font-size: 11.5px;");
+
+        HBox camBar = new HBox(10, orbitHint, resetCamBtn);
+        camBar.setAlignment(Pos.CENTER_RIGHT);
+        camBar.setPadding(new Insets(2, 12, 0, 12));
+
+        VBox centerBox = new VBox(3, camBar, trapModeBar, boardFrame);
         centerBox.setAlignment(Pos.CENTER);
         VBox.setVgrow(boardFrame, Priority.ALWAYS);
 
@@ -268,7 +288,7 @@ public class GameScreen {
         handHeaderBar.getChildren().addAll(myHandHeaderLabel, hs, useCardBtn);
 
         myCardsRow.setAlignment(Pos.CENTER);
-        myCardsRow.setMinHeight(176);
+        myCardsRow.setMinHeight(154);
 
         VBox myCardsDock = new VBox(6, handHeaderBar, myCardsRow);
         myCardsDock.setAlignment(Pos.CENTER);
@@ -331,6 +351,19 @@ public class GameScreen {
             eventBannerLabel.setText("กับดักทำงาน! " + state.getLastTriggeredTrapMessage());
             eventBannerLabel.setVisible(true);
             eventBannerLabel.setManaged(true);
+
+            // Launch EPIC Trap Triggered Cutscene once per unique trigger!
+            String sig = state.getRoundNumber() + ":" + state.getLastTriggeredTrapTile() + ":" + state.getLastTriggeredTrapMessage();
+            if (!sig.equals(lastTriggeredTrapSignature)) {
+                lastTriggeredTrapSignature = sig;
+                Card trapCard = cardCatalog.getCardById(state.getLastTriggeredTrapCardId());
+                TrapCutsceneOverlay.play(
+                        TrapCutsceneOverlay.Mode.TRAP_TRIGGERED,
+                        trapCard,
+                        "✦  กับดักทำงาน!!  ✦",
+                        state.getLastTriggeredTrapMessage()
+                );
+            }
         }
 
         // 3D Board Update
@@ -552,9 +585,19 @@ public class GameScreen {
             SceneManager.getInstance().showToast("ห้ามวางกับดักบนช่องเริ่มต้น (1) หรือเส้นชัย (100)!", true);
             return;
         }
-        int cardId = pendingTrapCard.getId();
+        Card placedCard = pendingTrapCard;
+        int cardId = placedCard.getId();
         exitTrapPlacementMode();
         ConnectionManager.getInstance().playCard(cardId, tileNumber, null);
+
+        // Launch EPIC Trap Placement Cutscene!
+        SoundManager.playCardUse();
+        TrapCutsceneOverlay.play(
+                TrapCutsceneOverlay.Mode.TRAP_PLACED,
+                placedCard,
+                "✦  ซ่อนกับดักลับสำเร็จ!  ✦",
+                "วางการ์ด \"" + placedCard.getName() + "\" ไว้ที่ช่อง " + tileNumber + " — เพื่อนจะมองไม่เห็นจนกว่าจะเหยียบ!"
+        );
     }
 
     private void exitTrapPlacementMode() {

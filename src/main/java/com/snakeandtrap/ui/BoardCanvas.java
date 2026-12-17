@@ -6,6 +6,7 @@ import com.snakeandtrap.util.Constants;
 import com.snakeandtrap.util.GameSettings;
 import javafx.animation.AnimationTimer;
 import javafx.geometry.VPos;
+import javafx.scene.Cursor;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -20,14 +21,18 @@ import java.util.*;
 import java.util.function.IntConsumer;
 
 /**
- * 3D Perspective Fantasy Board Renderer (10x10 Snake Pattern):
- * - True 3D perspective camera projection with extruded wooden/gold 3D board slab
- * - Raised 3D tiles including Shop Stalls (🛒), Coins, Bonus, Traps, Special, Start & Finish
- * - 3D elevated Snakes & Ladders with cast board shadows
- * - 3D standing chess-pawn player tokens with STEP-BY-STEP tile hopping animation (never skips tiles!)
- * - Exact 3D inverse ray-picking so clicking tiles for Trap Placement is pixel-accurate
+ * Interactive 360-Degree Orbitable 3D Fantasy Board Renderer:
+ * - Drag mouse anywhere on the board to freely rotate 360° (Yaw) & tilt (Pitch)
+ * - Smooth animated Reset View returning cleanly to default hero angle
+ * - True camera-space depth sorting for 3D board slab walls, 100 tiles, and 3D standing pawns
+ * - Step-by-step tile hopping animation (never skips tiles!)
+ * - Exact rotated 3D inverse ray-picking so Trap Placement clicks work at ANY angle
  */
 public class BoardCanvas extends Canvas {
+
+    private static final double DEFAULT_YAW = 0.0;
+    private static final double DEFAULT_PITCH = 34.0;
+    private static final double CAM_DIST = 16.5;
 
     private GameState currentState;
     private String localPlayerId;
@@ -35,11 +40,17 @@ public class BoardCanvas extends Canvas {
     private int hoveredTile = -1;
     private IntConsumer onTileClicked;
 
-    // Step-by-step tile hopping state per player
+    // Interactive 3D Orbit Camera State
+    private double yawDeg = DEFAULT_YAW;
+    private double pitchDeg = DEFAULT_PITCH;
+    private boolean resettingCamera = false;
+    private double pressX, pressY, lastDragX, lastDragY;
+    private boolean wasDragged = false;
+
     private static class TokenAnimState {
         int currentTile;
         int targetTile;
-        double stepProgress = 1.0; // 0..1 between currentTile and targetTile
+        double stepProgress = 1.0;
         final Deque<Integer> pathQueue = new ArrayDeque<>();
         int lastKnownServerTile;
 
@@ -55,15 +66,34 @@ public class BoardCanvas extends Canvas {
     private long lastFrameNanos = 0;
     private double pulsePhase = 0;
 
-    // 3D Camera parameters (world board occupies X: [-5..+5], Y: [-5..+5], Z: 0 is board surface)
-    private static final double CAM_TILT_DEG = 34.0;
-    private static final double CAM_TILT_RAD = Math.toRadians(CAM_TILT_DEG);
-    private static final double COS_TILT = Math.cos(CAM_TILT_RAD);
-    private static final double SIN_TILT = Math.sin(CAM_TILT_RAD);
-    private static final double CAM_DIST = 16.5;
-
     public BoardCanvas(double width, double height) {
         super(width, height);
+        setCursor(Cursor.OPEN_HAND);
+
+        setOnMousePressed(e -> {
+            pressX = e.getX();
+            pressY = e.getY();
+            lastDragX = pressX;
+            lastDragY = pressY;
+            wasDragged = false;
+            resettingCamera = false;
+            setCursor(Cursor.CLOSED_HAND);
+        });
+
+        setOnMouseDragged(e -> {
+            double dx = e.getX() - lastDragX;
+            double dy = e.getY() - lastDragY;
+            lastDragX = e.getX();
+            lastDragY = e.getY();
+            if (Math.hypot(e.getX() - pressX, e.getY() - pressY) > 5.0) {
+                wasDragged = true;
+            }
+            yawDeg = normalizeAngle(yawDeg + dx * 0.45);
+            pitchDeg = Math.max(14.0, Math.min(62.0, pitchDeg + dy * 0.30));
+            render();
+        });
+
+        setOnMouseReleased(e -> setCursor(trapPlacementMode ? Cursor.CROSSHAIR : Cursor.OPEN_HAND));
 
         setOnMouseMoved(e -> {
             int tile = screenToTile(e.getX(), e.getY());
@@ -72,11 +102,14 @@ public class BoardCanvas extends Canvas {
                 render();
             }
         });
+
         setOnMouseExited(e -> {
             hoveredTile = -1;
             render();
         });
+
         setOnMouseClicked(e -> {
+            if (wasDragged) return;
             int tile = screenToTile(e.getX(), e.getY());
             if (tile >= 1 && tile <= 100 && onTileClicked != null) {
                 onTileClicked.accept(tile);
@@ -90,11 +123,38 @@ public class BoardCanvas extends Canvas {
                 double dt = Math.min(0.05, (now - lastFrameNanos) / 1_000_000_000.0);
                 lastFrameNanos = now;
                 pulsePhase += dt * 4.0;
+                updateCameraReset(dt);
                 updateStepAnimations(dt);
                 render();
             }
         };
         animationTimer.start();
+    }
+
+    public void resetCameraView() {
+        resettingCamera = true;
+    }
+
+    private void updateCameraReset(double dt) {
+        if (!resettingCamera) return;
+        double diffYaw = normalizeAngle(DEFAULT_YAW - yawDeg);
+        double diffPitch = DEFAULT_PITCH - pitchDeg;
+        if (Math.abs(diffYaw) < 0.4 && Math.abs(diffPitch) < 0.4) {
+            yawDeg = DEFAULT_YAW;
+            pitchDeg = DEFAULT_PITCH;
+            resettingCamera = false;
+        } else {
+            double k = Math.min(1.0, dt * 10.0);
+            yawDeg = normalizeAngle(yawDeg + diffYaw * k);
+            pitchDeg += diffPitch * k;
+        }
+    }
+
+    private static double normalizeAngle(double deg) {
+        double a = deg % 360.0;
+        if (a > 180.0) a -= 360.0;
+        if (a < -180.0) a += 360.0;
+        return a;
     }
 
     public void stopAnimation() {
@@ -107,6 +167,7 @@ public class BoardCanvas extends Canvas {
 
     public void setTrapPlacementMode(boolean active) {
         this.trapPlacementMode = active;
+        setCursor(active ? Cursor.CROSSHAIR : Cursor.OPEN_HAND);
         render();
     }
 
@@ -127,9 +188,6 @@ public class BoardCanvas extends Canvas {
         render();
     }
 
-    /**
-     * Enqueues exact tile-by-tile steps so the token walks one tile at a time (e.g. roll 5 -> 5 hops!).
-     */
     private void enqueueMovementPath(TokenAnimState anim, Player p) {
         int finalDest = p.getPosition();
         if (!GameSettings.getInstance().isAnimationsEnabled()) {
@@ -149,7 +207,6 @@ public class BoardCanvas extends Canvas {
                 anim.pathQueue.addLast(serverPath.get(i));
             }
         } else {
-            // Walk step-by-step if within 12 tiles, otherwise smooth glide (e.g. long snake/ladder)
             int diff = finalDest - startFrom;
             if (Math.abs(diff) <= 12) {
                 int dir = diff > 0 ? 1 : -1;
@@ -163,7 +220,7 @@ public class BoardCanvas extends Canvas {
     }
 
     private void updateStepAnimations(double dt) {
-        double speed = 4.6 * GameSettings.getInstance().getAnimationSpeed(); // ~0.22s per tile hop
+        double speed = 4.6 * GameSettings.getInstance().getAnimationSpeed();
         for (TokenAnimState anim : tokenStates.values()) {
             if (anim.stepProgress < 1.0) {
                 anim.stepProgress = Math.min(1.0, anim.stepProgress + dt * speed);
@@ -180,43 +237,60 @@ public class BoardCanvas extends Canvas {
     }
 
     // =========================================================================
-    // 3D PERSPECTIVE CAMERA PROJECTION & EXACT INVERSE TILE PICKING
+    // FULL 360° 3D ORBIT CAMERA PROJECTION & EXACT INVERSE RAY PICKING
     // =========================================================================
 
     private double getFocalScale() {
-        return Math.min(getWidth() * 1.42, getHeight() * 1.72);
-    }
-
-    private double[] project3D(double wx, double wy, double wz) {
-        // Rotate world (wy, wz) around X axis by CAM_TILT_RAD
-        // World Y: -5 (back/top row 91..100) to +5 (front/bottom row 1..10)
-        // World Z: +Z rises UP out of the board
-        double yRot = wy * COS_TILT - wz * SIN_TILT;
-        double zRot = wy * SIN_TILT + wz * COS_TILT;
-        double depth = CAM_DIST - zRot;
-        double f = getFocalScale() / depth;
-        double sx = getWidth() * 0.5 + wx * f;
-        double sy = getHeight() * 0.51 + yRot * f;
-        return new double[]{sx, sy, f};
+        return Math.min(getWidth() * 1.38, getHeight() * 1.66);
     }
 
     /**
-     * Exact mathematical inverse of project3D for plane z = 0, allowing pixel-accurate mouse clicks on the 3D board!
+     * Projects (wx, wy, wz) -> [screenX, screenY, focalScaleAtDepth, zCam]
      */
+    private double[] project3D(double wx, double wy, double wz) {
+        double yawRad = Math.toRadians(yawDeg);
+        double pitchRad = Math.toRadians(pitchDeg);
+        double cosY = Math.cos(yawRad), sinY = Math.sin(yawRad);
+        double cosP = Math.cos(pitchRad), sinP = Math.sin(pitchRad);
+
+        // Orbit around Z axis (360° spin)
+        double rx = wx * cosY - wy * sinY;
+        double ry = wx * sinY + wy * cosY;
+
+        // Tilt around X axis (pitch)
+        double yCam = ry * cosP - wz * sinP;
+        double zCam = ry * sinP + wz * cosP;
+
+        double depth = Math.max(2.0, CAM_DIST - zCam);
+        double f = getFocalScale() / depth;
+        double sx = getWidth() * 0.5 + rx * f;
+        double sy = getHeight() * 0.51 + yCam * f;
+        return new double[]{sx, sy, f, zCam};
+    }
+
     private int screenToTile(double sx, double sy) {
+        double yawRad = Math.toRadians(yawDeg);
+        double pitchRad = Math.toRadians(pitchDeg);
+        double cosY = Math.cos(yawRad), sinY = Math.sin(yawRad);
+        double cosP = Math.cos(pitchRad), sinP = Math.sin(pitchRad);
+
         double focal = getFocalScale();
         double dx = sx - getWidth() * 0.5;
         double dy = sy - getHeight() * 0.51;
 
-        double denom = focal * COS_TILT + dy * SIN_TILT;
+        double denom = focal * cosP + dy * sinP;
         if (Math.abs(denom) < 1e-6) return -1;
 
-        double wy = (dy * CAM_DIST) / denom;
-        double depth = CAM_DIST - wy * SIN_TILT;
-        double wx = (dx * depth) / focal;
+        double ry = (dy * CAM_DIST) / denom;
+        double depth = CAM_DIST - ry * sinP;
+        double rx = (dx * depth) / focal;
+
+        // Un-rotate yaw (-yawDeg)
+        double wx = rx * cosY + ry * sinY;
+        double wy = -rx * sinY + ry * cosY;
 
         int col = (int) Math.floor(wx + 5.0);
-        int visualRow = (int) Math.floor(wy + 5.0); // 0 = top (row 9), 9 = bottom (row 0)
+        int visualRow = (int) Math.floor(wy + 5.0);
         if (col < 0 || col > 9 || visualRow < 0 || visualRow > 9) return -1;
 
         int row = 9 - visualRow;
@@ -225,122 +299,91 @@ public class BoardCanvas extends Canvas {
     }
 
     private double[] tileWorldCenter(int tileNum) {
-        int row = GameBoard.getRowForTile(tileNum); // 0 bottom .. 9 top
-        int col = GameBoard.getColForTile(tileNum); // 0 left .. 9 right
-        double wx = col - 4.5;
-        double wy = (9 - row) - 4.5;
-        return new double[]{wx, wy};
+        int row = GameBoard.getRowForTile(tileNum);
+        int col = GameBoard.getColForTile(tileNum);
+        return new double[]{col - 4.5, (9 - row) - 4.5};
     }
 
     // =========================================================================
-    // 3D BOARD RENDERING PIPELINE (Painter's Algorithm Back-to-Front)
+    // DEPTH-SORTED 3D RENDERING
     // =========================================================================
 
     public void render() {
         GraphicsContext gc = getGraphicsContext2D();
-        double w = getWidth();
-        double h = getHeight();
-        gc.clearRect(0, 0, w, h);
+        gc.clearRect(0, 0, getWidth(), getHeight());
 
-        // 1. Draw 3D Extruded Wooden & Gold Board Slab (drop shadow + thick front/side walls)
         draw3DBoardBase(gc);
 
         if (currentState == null || currentState.getTiles() == null || currentState.getTiles().isEmpty()) {
             return;
         }
 
-        // 2. Draw all 100 3D Tiles back-to-front (visualRow 0 -> 9)
-        for (int visualRow = 0; visualRow < 10; visualRow++) {
-            int row = 9 - visualRow;
-            for (int col = 0; col < 10; col++) {
-                int offset = (row % 2 == 0) ? col : (9 - col);
-                int tileNum = row * 10 + offset + 1;
-                Tile tile = currentState.getTiles().get(tileNum - 1);
-                draw3DTile(gc, tile);
-            }
+        // Depth-sort all 100 tiles back-to-front by camera Z so 360° rotation never causes z-fighting
+        List<Tile> sortedTiles = new ArrayList<>(currentState.getTiles());
+        sortedTiles.sort(Comparator.comparingDouble(t -> {
+            double[] wc = tileWorldCenter(t.getNumber());
+            return project3D(wc[0], wc[1], 0)[3];
+        }));
+        for (Tile tile : sortedTiles) {
+            draw3DTile(gc, tile);
         }
 
-        // 3. Draw 3D Ladders (elevated rails & cast shadows)
         if (currentState.getLadders() != null) {
-            for (Ladder ladder : currentState.getLadders()) {
-                draw3DLadder(gc, ladder);
-            }
+            for (Ladder ladder : currentState.getLadders()) draw3DLadder(gc, ladder);
         }
-
-        // 4. Draw 3D Snakes (elevated coiled serpents & shadows)
         if (currentState.getSnakes() != null) {
-            for (Snake snake : currentState.getSnakes()) {
-                draw3DSnake(gc, snake);
-            }
+            for (Snake snake : currentState.getSnakes()) draw3DSnake(gc, snake);
         }
-
-        // 5. Draw Owner's Visible Secret Traps
         if (currentState.getVisibleTraps() != null) {
-            for (Trap trap : currentState.getVisibleTraps()) {
-                draw3DTrapBadge(gc, trap);
-            }
+            for (Trap trap : currentState.getVisibleTraps()) draw3DTrapBadge(gc, trap);
         }
-
-        // 6. Trap Placement Hover Highlight
         if (trapPlacementMode && hoveredTile > Constants.START_TILE && hoveredTile < Constants.FINISH_TILE) {
             draw3DPlacementHighlight(gc, hoveredTile);
         }
 
-        // 7. Draw 3D Standing Chess-Pawn Player Tokens sorted back-to-front (by world Y)
         draw3DPlayers(gc);
     }
 
     private void draw3DBoardBase(GraphicsContext gc) {
-        double pad = 0.28;
-        double slabDepth = -0.58;
+        double p = 5.28;
+        double d = -0.58;
 
-        double[] blTop = project3D(-5 - pad, 5 + pad, 0);
-        double[] brTop = project3D(5 + pad, 5 + pad, 0);
-        double[] trTop = project3D(5 + pad, -5 - pad, 0);
-        double[] tlTop = project3D(-5 - pad, -5 - pad, 0);
+        double[] c0t = project3D(-p, -p, 0), c1t = project3D(p, -p, 0), c2t = project3D(p, p, 0), c3t = project3D(-p, p, 0);
+        double[] c0b = project3D(-p, -p, d), c1b = project3D(p, -p, d), c2b = project3D(p, p, d), c3b = project3D(-p, p, d);
 
-        double[] blBot = project3D(-5 - pad, 5 + pad, slabDepth);
-        double[] brBot = project3D(5 + pad, 5 + pad, slabDepth);
-        double[] trBot = project3D(5 + pad, -5 - pad, slabDepth);
-        double[] tlBot = project3D(-5 - pad, -5 - pad, slabDepth);
-
-        // Ambient table shadow under 3D slab
-        gc.setFill(Color.rgb(0, 0, 0, 0.52));
+        // Soft shadow under board
+        gc.setFill(Color.rgb(0, 0, 0, 0.48));
         gc.fillPolygon(
-                new double[]{blBot[0] - 12, brBot[0] + 12, trBot[0] + 10, tlBot[0] - 10},
-                new double[]{blBot[1] + 14, brBot[1] + 14, trBot[1] + 10, tlBot[1] + 10}, 4);
+                new double[]{c0b[0], c1b[0], c2b[0], c3b[0]},
+                new double[]{c0b[1] + 12, c1b[1] + 12, c2b[1] + 12, c3b[1] + 12}, 4);
 
-        // Front 3D extruded mahogany-gold wall
-        gc.setFill(new LinearGradient(0, blTop[1], 0, blBot[1], false, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#6B4423")), new Stop(0.5, Color.web("#3E2511")), new Stop(1, Color.web("#1F1208"))));
-        gc.fillPolygon(
-                new double[]{blTop[0], brTop[0], brBot[0], blBot[0]},
-                new double[]{blTop[1], brTop[1], brBot[1], blBot[1]}, 4);
-        gc.setStroke(Color.web("#F5C542", 0.7));
-        gc.setLineWidth(1.8);
-        gc.strokePolygon(
-                new double[]{blTop[0], brTop[0], brBot[0], blBot[0]},
-                new double[]{blTop[1], brTop[1], brBot[1], blBot[1]}, 4);
+        // 4 Side Walls sorted back-to-front by camera Z!
+        record Wall(double[] tA, double[] tB, double[] bB, double[] bA, double zAvg, Color color) {}
+        List<Wall> walls = new ArrayList<>();
+        walls.add(new Wall(c0t, c1t, c1b, c0b, (c0t[3] + c1t[3]) * 0.5, Color.web("#3D2411")));
+        walls.add(new Wall(c1t, c2t, c2b, c1b, (c1t[3] + c2t[3]) * 0.5, Color.web("#2E1A0C")));
+        walls.add(new Wall(c2t, c3t, c3b, c2b, (c2t[3] + c3t[3]) * 0.5, Color.web("#523117")));
+        walls.add(new Wall(c3t, c0t, c0b, c3b, (c3t[3] + c0t[3]) * 0.5, Color.web("#2E1A0C")));
+        walls.sort(Comparator.comparingDouble(Wall::zAvg));
 
-        // Left & Right beveled 3D side walls
-        gc.setFill(Color.web("#2B190B"));
-        gc.fillPolygon(
-                new double[]{tlTop[0], blTop[0], blBot[0], tlBot[0]},
-                new double[]{tlTop[1], blTop[1], blBot[1], tlBot[1]}, 4);
-        gc.fillPolygon(
-                new double[]{trTop[0], brTop[0], brBot[0], trBot[0]},
-                new double[]{trTop[1], brTop[1], brBot[1], trBot[1]}, 4);
+        for (Wall w : walls) {
+            gc.setFill(w.color());
+            gc.fillPolygon(new double[]{w.tA()[0], w.tB()[0], w.bB()[0], w.bA()[0]},
+                    new double[]{w.tA()[1], w.tB()[1], w.bB()[1], w.bA()[1]}, 4);
+            gc.setStroke(Color.web("#F5C542", 0.55));
+            gc.setLineWidth(1.4);
+            gc.strokePolygon(new double[]{w.tA()[0], w.tB()[0], w.bB()[0], w.bA()[0]},
+                    new double[]{w.tA()[1], w.tB()[1], w.bB()[1], w.bA()[1]}, 4);
+        }
 
-        // Top wooden/gold deck rim
+        // Top Deck Rim
         gc.setFill(Color.web("#221712"));
-        gc.fillPolygon(
-                new double[]{tlTop[0], trTop[0], brTop[0], blTop[0]},
-                new double[]{tlTop[1], trTop[1], brTop[1], blTop[1]}, 4);
+        gc.fillPolygon(new double[]{c0t[0], c1t[0], c2t[0], c3t[0]},
+                new double[]{c0t[1], c1t[1], c2t[1], c3t[1]}, 4);
         gc.setStroke(Color.web("#F5C542", 0.9));
-        gc.setLineWidth(2.6);
-        gc.strokePolygon(
-                new double[]{tlTop[0], trTop[0], brTop[0], blTop[0]},
-                new double[]{tlTop[1], trTop[1], brTop[1], blTop[1]}, 4);
+        gc.setLineWidth(2.4);
+        gc.strokePolygon(new double[]{c0t[0], c1t[0], c2t[0], c3t[0]},
+                new double[]{c0t[1], c1t[1], c2t[1], c3t[1]}, 4);
     }
 
     private void draw3DTile(GraphicsContext gc, Tile tile) {
@@ -348,8 +391,7 @@ public class BoardCanvas extends Canvas {
         double wx1 = tile.getCol() - 4.0 - 0.03;
         double wy0 = (9 - tile.getRow()) - 5.0 + 0.03;
         double wy1 = (9 - tile.getRow()) - 4.0 - 0.03;
-
-        double zTop = (tile.getType() == TileType.FINISH || tile.getType() == TileType.SHOP) ? 0.08 : 0.02;
+        double zTop = (tile.getType() == TileType.FINISH || tile.getType() == TileType.SHOP) ? 0.07 : 0.02;
 
         double[] p00 = project3D(wx0, wy0, zTop);
         double[] p10 = project3D(wx1, wy0, zTop);
@@ -357,8 +399,7 @@ public class BoardCanvas extends Canvas {
         double[] p01 = project3D(wx0, wy1, zTop);
 
         Color baseColor = ((tile.getRow() + tile.getCol()) % 2 == 0)
-                ? Color.web("#1A2B48")
-                : Color.web("#1E3E3B");
+                ? Color.web("#1A2B48") : Color.web("#1E3E3B");
 
         Color fill = switch (tile.getType()) {
             case START -> Color.web("#1F5B4C");
@@ -373,16 +414,6 @@ public class BoardCanvas extends Canvas {
             default -> baseColor;
         };
 
-        // 3D front bevel for raised special tiles
-        if (zTop > 0.03) {
-            double[] b01 = project3D(wx0, wy1, 0);
-            double[] b11 = project3D(wx1, wy1, 0);
-            gc.setFill(fill.darker().darker());
-            gc.fillPolygon(new double[]{p01[0], p11[0], b11[0], b01[0]},
-                    new double[]{p01[1], p11[1], b11[1], b01[1]}, 4);
-        }
-
-        // Top tile surface quad
         gc.setFill(fill);
         gc.fillPolygon(new double[]{p00[0], p10[0], p11[0], p01[0]},
                 new double[]{p00[1], p10[1], p11[1], p01[1]}, 4);
@@ -397,45 +428,43 @@ public class BoardCanvas extends Canvas {
         gc.strokePolygon(new double[]{p00[0], p10[0], p11[0], p01[0]},
                 new double[]{p00[1], p10[1], p11[1], p01[1]}, 4);
 
-        // Tile Number top-left
         double[] center = project3D((wx0 + wx1) * 0.5, (wy0 + wy1) * 0.5, zTop);
-        double tilePx = Math.abs(p11[0] - p01[0]);
+        double tilePx = Math.hypot(p10[0] - p00[0], p10[1] - p00[1]);
 
-        gc.setFill(Color.web("#CBD5E1", 0.88));
-        gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(9, tilePx * 0.19)));
-        gc.setTextAlign(TextAlignment.LEFT);
-        gc.setTextBaseline(VPos.TOP);
-        gc.fillText(String.valueOf(tile.getNumber()), p00[0] + 3, p00[1] + 1);
-
-        // Tile Special Badges
+        // Tile Number cleanly positioned slightly top-left of tile center
+        gc.setFill(Color.web("#CBD5E1", 0.90));
+        gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(8.5, tilePx * 0.20)));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.setTextBaseline(VPos.CENTER);
-        double cx = center[0];
-        double cy = center[1] + tilePx * 0.06;
+        gc.fillText(String.valueOf(tile.getNumber()),
+                (p00[0] * 0.55 + center[0] * 0.45),
+                (p00[1] * 0.55 + center[1] * 0.45));
 
+        double cx = center[0];
+        double cy = center[1] + tilePx * 0.08;
         switch (tile.getType()) {
             case START -> {
                 gc.setFill(Color.web("#42A66C"));
-                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, tilePx * 0.24));
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(9, tilePx * 0.24)));
                 gc.fillText("เริ่ม", cx, cy);
             }
             case FINISH -> {
                 gc.setFill(Color.web("#F5C542"));
-                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, tilePx * 0.34));
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(11, tilePx * 0.32)));
                 gc.fillText("★", cx, cy - tilePx * 0.12);
-                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, tilePx * 0.17));
-                gc.fillText("เส้นชัย", cx, cy + tilePx * 0.18);
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(8, tilePx * 0.17)));
+                gc.fillText("เส้นชัย", cx, cy + tilePx * 0.17);
             }
             case SHOP -> {
-                double bw = tilePx * 0.44;
+                double bw = tilePx * 0.46;
                 double bh = tilePx * 0.22;
                 gc.setFill(Color.web("#F5C542"));
-                gc.fillRoundRect(cx - bw / 2, cy - tilePx * 0.22, bw, bh, 4, 4);
+                gc.fillRoundRect(cx - bw / 2, cy - tilePx * 0.20, bw, bh, 4, 4);
                 gc.setFill(Color.web("#101827"));
-                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(8, tilePx * 0.14)));
-                gc.fillText("SHOP", cx, cy - tilePx * 0.11);
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(7.5, tilePx * 0.14)));
+                gc.fillText("SHOP", cx, cy - tilePx * 0.09);
                 gc.setFill(Color.web("#F3E8FF"));
-                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(8, tilePx * 0.16)));
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(7.5, tilePx * 0.15)));
                 gc.fillText("ร้านค้า", cx, cy + tilePx * 0.17);
             }
             case COIN -> {
@@ -446,22 +475,22 @@ public class BoardCanvas extends Canvas {
                 gc.setLineWidth(1.2);
                 gc.strokeOval(cx - r, cy - r, r * 2, r * 2);
                 gc.setFill(Color.web("#101827"));
-                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, tilePx * 0.16));
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(7.5, tilePx * 0.16)));
                 gc.fillText("+2", cx, cy);
             }
             case BONUS -> {
                 gc.setFill(Color.web("#F28C28"));
-                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, tilePx * 0.21));
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(8, tilePx * 0.21)));
                 gc.fillText("✦+" + Math.max(3, tile.getCoinValue()), cx, cy);
             }
             case TRAP -> {
                 gc.setFill(Color.web("#D94B4B"));
-                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, tilePx * 0.23));
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(8, tilePx * 0.23)));
                 gc.fillText("▲", cx, cy);
             }
             case SPECIAL -> {
                 gc.setFill(Color.web("#A78BFA"));
-                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, tilePx * 0.26));
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(8, tilePx * 0.26)));
                 gc.fillText("❖", cx, cy);
             }
             default -> {}
@@ -486,17 +515,15 @@ public class BoardCanvas extends Canvas {
         double nx = -dy / len * 0.17;
         double ny = dx / len * 0.17;
 
-        // Cast shadow on board surface (z=0.02)
-        double[] s1 = project3D(wStart[0] + nx + 0.08, wStart[1] + ny + 0.08, 0.02);
-        double[] e1 = project3D(wEnd[0] + nx + 0.08, wEnd[1] + ny + 0.08, 0.02);
-        double[] s2 = project3D(wStart[0] - nx + 0.08, wStart[1] - ny + 0.08, 0.02);
-        double[] e2 = project3D(wEnd[0] - nx + 0.08, wEnd[1] - ny + 0.08, 0.02);
+        double[] s1 = project3D(wStart[0] + nx + 0.07, wStart[1] + ny + 0.07, 0.02);
+        double[] e1 = project3D(wEnd[0] + nx + 0.07, wEnd[1] + ny + 0.07, 0.02);
+        double[] s2 = project3D(wStart[0] - nx + 0.07, wStart[1] - ny + 0.07, 0.02);
+        double[] e2 = project3D(wEnd[0] - nx + 0.07, wEnd[1] - ny + 0.07, 0.02);
         gc.setStroke(Color.rgb(0, 0, 0, 0.42));
         gc.setLineWidth(4.5);
         gc.strokeLine(s1[0], s1[1], e1[0], e1[1]);
         gc.strokeLine(s2[0], s2[1], e2[0], e2[1]);
 
-        // Elevated 3D ladder rails (z=0.14)
         double z = 0.14;
         double[] r1s = project3D(wStart[0] + nx, wStart[1] + ny, z);
         double[] r1e = project3D(wEnd[0] + nx, wEnd[1] + ny, z);
@@ -540,13 +567,11 @@ public class BoardCanvas extends Canvas {
         double c2x = wHead[0] + dx * 0.66 - nx;
         double c2y = wHead[1] + dy * 0.66 - ny;
 
-        // Board cast shadow (z=0.02)
         double[] shH = project3D(wHead[0] + 0.08, wHead[1] + 0.08, 0.02);
         double[] sh1 = project3D(c1x + 0.08, c1y + 0.08, 0.02);
         double[] sh2 = project3D(c2x + 0.08, c2y + 0.08, 0.02);
         double[] shT = project3D(wTail[0] + 0.08, wTail[1] + 0.08, 0.02);
 
-        // Elevated 3D serpent curve (head rises to z=0.22!)
         double[] pH = project3D(wHead[0], wHead[1], 0.22);
         double[] p1 = project3D(c1x, c1y, 0.14);
         double[] p2 = project3D(c2x, c2y, 0.10);
@@ -580,7 +605,6 @@ public class BoardCanvas extends Canvas {
         gc.stroke();
         gc.setLineDashes(null);
 
-        // Elevated 3D Serpent Head
         double hr = 8.5;
         gc.setFill(bodyColor);
         gc.fillOval(pH[0] - hr, pH[1] - hr, hr * 2, hr * 2);
@@ -597,7 +621,7 @@ public class BoardCanvas extends Canvas {
         double[] wc = tileWorldCenter(trap.getTileNumber());
         double[] p = project3D(wc[0], wc[1], 0.06);
         double r = 12;
-        gc.setFill(Color.web("#D94B4B", 0.38));
+        gc.setFill(Color.web("#D94B4B", 0.42));
         gc.fillOval(p[0] - r, p[1] - r * 0.78, r * 2, r * 1.56);
         gc.setStroke(Color.web("#F28C28", 0.95));
         gc.setLineWidth(2.0);
@@ -621,7 +645,7 @@ public class BoardCanvas extends Canvas {
         double[] p11 = project3D(wx1, wy1, 0.09);
         double[] p01 = project3D(wx0, wy1, 0.09);
 
-        gc.setFill(Color.web("#F28C28", 0.42));
+        gc.setFill(Color.web("#F28C28", 0.45));
         gc.fillPolygon(new double[]{p00[0], p10[0], p11[0], p01[0]},
                 new double[]{p00[1], p10[1], p11[1], p01[1]}, 4);
         gc.setStroke(Color.web("#F5C542"));
@@ -634,7 +658,6 @@ public class BoardCanvas extends Canvas {
         List<Player> players = currentState.getPlayers();
         if (players == null || players.isEmpty()) return;
 
-        // Group players by visual tile for non-overlapping quadrant offsets
         Map<Integer, List<Player>> grouped = new HashMap<>();
         for (Player p : players) {
             TokenAnimState anim = tokenStates.computeIfAbsent(p.getPlayerId(), k -> new TokenAnimState(p.getPosition()));
@@ -643,8 +666,7 @@ public class BoardCanvas extends Canvas {
 
         double[][] offsets = {{-0.22, -0.20}, {0.22, -0.20}, {-0.22, 0.20}, {0.22, 0.20}};
 
-        // Compute world coordinates for each player & sort back-to-front (smaller wy drawn first!)
-        record DrawPawn(Player player, double wx, double wy, double hopZ) {}
+        record DrawPawn(Player player, double wx, double wy, double hopZ, double camZ) {}
         List<DrawPawn> pawns = new ArrayList<>();
 
         for (Player p : players) {
@@ -655,7 +677,6 @@ public class BoardCanvas extends Canvas {
             double t = anim.stepProgress;
             double wx = fromW[0] + (toW[0] - fromW[0]) * t;
             double wy = fromW[1] + (toW[1] - fromW[1]) * t;
-            // Parabolic 3D jump arc on every single tile step!
             double hopZ = (anim.currentTile != anim.targetTile) ? Math.sin(t * Math.PI) * 0.58 : 0.0;
 
             List<Player> peers = grouped.getOrDefault(anim.targetTile, List.of(p));
@@ -667,20 +688,18 @@ public class BoardCanvas extends Canvas {
                 wx += offsets[slot][0];
                 wy += offsets[slot][1];
             }
-            pawns.add(new DrawPawn(p, wx, wy, hopZ));
+            double camZ = project3D(wx, wy, 0)[3];
+            pawns.add(new DrawPawn(p, wx, wy, hopZ, camZ));
         }
 
-        pawns.sort(Comparator.comparingDouble(DrawPawn::wy));
+        // Depth-sort pawns back-to-front by camera Z at ANY 360° orbit angle!
+        pawns.sort(Comparator.comparingDouble(DrawPawn::camZ));
 
         for (DrawPawn dp : pawns) {
             drawStanding3DPawn(gc, dp.player(), dp.wx(), dp.wy(), dp.hopZ());
         }
     }
 
-    /**
-     * Draws a 3D standing chess-pawn piece (cast ground shadow, metallic pedestal base,
-     * tapered 3D body, glossy spherical head, active-turn glowing golden halo ring).
-     */
     private void drawStanding3DPawn(GraphicsContext gc, Player p, double wx, double wy, double hopZ) {
         double[] ground = project3D(wx, wy, 0.04);
         double[] base = project3D(wx, wy, 0.08 + hopZ);
@@ -690,7 +709,6 @@ public class BoardCanvas extends Canvas {
         boolean isCurrentTurn = p.getPlayerId().equals(currentState.getCurrentTurnPlayerId());
         Color tokenColor = Color.web(Constants.getPlayerHexColor(p.getColor()));
 
-        // Active-turn glowing 3D ring on the tile floor
         if (isCurrentTurn) {
             double rx = (15 + 2.5 * Math.sin(pulsePhase)) * scale;
             double ry = rx * 0.65;
@@ -699,14 +717,12 @@ public class BoardCanvas extends Canvas {
             gc.strokeOval(ground[0] - rx, ground[1] - ry, rx * 2, ry * 2);
         }
 
-        // Ground shadow shrinks slightly when pawn hops higher in Z
         double shadowScale = Math.max(0.55, 1.0 - hopZ * 0.55);
         double srX = 11.5 * scale * shadowScale;
         double srY = 7.2 * scale * shadowScale;
         gc.setFill(Color.rgb(0, 0, 0, 0.50));
         gc.fillOval(ground[0] - srX, ground[1] - srY, srX * 2, srY * 2);
 
-        // 3D Pedestal Base
         double bw = 11.0 * scale;
         double bh = 6.5 * scale;
         gc.setFill(tokenColor.darker());
@@ -715,14 +731,12 @@ public class BoardCanvas extends Canvas {
         gc.setLineWidth(1.4);
         gc.strokeOval(base[0] - bw, base[1] - bh, bw * 2, bh * 2);
 
-        // 3D Tapered Pawn Body
         gc.setFill(new LinearGradient(base[0] - bw, base[1], base[0] + bw, base[1], false, CycleMethod.NO_CYCLE,
                 new Stop(0, tokenColor.brighter()), new Stop(0.55, tokenColor), new Stop(1, tokenColor.darker().darker())));
         gc.fillPolygon(
                 new double[]{base[0] - bw * 0.82, base[0] + bw * 0.82, head[0] + bw * 0.36, head[0] - bw * 0.36},
                 new double[]{base[1], base[1], head[1] + 3 * scale, head[1] + 3 * scale}, 4);
 
-        // 3D Spherical Pawn Head
         double hr = 8.2 * scale;
         gc.setFill(tokenColor);
         gc.fillOval(head[0] - hr, head[1] - hr, hr * 2, hr * 2);
@@ -730,11 +744,9 @@ public class BoardCanvas extends Canvas {
         gc.setLineWidth(1.8);
         gc.strokeOval(head[0] - hr, head[1] - hr, hr * 2, hr * 2);
 
-        // Specular 3D highlight on pawn head
         gc.setFill(Color.web("#FFFFFF", 0.45));
         gc.fillOval(head[0] - hr * 0.55, head[1] - hr * 0.60, hr * 0.55, hr * 0.45);
 
-        // Player Initial on head
         String initial = (p.getName() != null && !p.getName().isBlank())
                 ? p.getName().substring(0, 1).toUpperCase() : "P";
         gc.setFill(Color.web("#0F172A"));
