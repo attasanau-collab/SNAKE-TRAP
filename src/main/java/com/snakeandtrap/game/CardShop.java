@@ -46,28 +46,31 @@ public class CardShop {
         }
     }
 
+    /**
+     * Exposes all 25 cards in the catalog when shopping on a Shop tile.
+     */
     public List<Card> getStockCopy() {
-        return currentStock.stream().map(Card::copy).collect(Collectors.toList());
+        return cardManager.getAllCards();
     }
 
     /**
-     * Server-side validation of a card purchase.
+     * Server-side validation of a card purchase from the 25-card catalog.
      * @return null if valid, or descriptive error message.
      */
     public String validatePurchase(Player player, int cardId) {
-        if (player == null) return "Player not found.";
-        Card card = findInStock(cardId);
+        if (player == null) return "ไม่พบผู้เล่น";
+        Card card = cardManager.getCardById(cardId);
         if (card == null) {
-            return "Card is no longer available in the shop.";
+            return "ไม่พบการ์ดนี้ในร้านค้า";
         }
         if (player.getCoins() < card.getPrice()) {
-            return "Not enough coins! Need " + card.getPrice() + " coins.";
+            return "เหรียญไม่พอ! ต้องการ " + card.getPrice() + " เหรียญ";
         }
         if (player.getHand().size() >= Constants.MAX_HAND_SIZE) {
-            return "Your hand is full (max " + Constants.MAX_HAND_SIZE + " cards).";
+            return "การ์ดบนมือเต็มแล้ว (สูงสุด " + Constants.MAX_HAND_SIZE + " ใบ)";
         }
         if (player.hasCardInHand(card.getId())) {
-            return "You already hold '" + card.getName() + "' (no duplicate cards allowed).";
+            return "คุณมีการ์ด '" + card.getName() + "' อยู่แล้ว (ห้ามถือซ้ำ)";
         }
         return null;
     }
@@ -77,10 +80,9 @@ public class CardShop {
         if (error != null) {
             throw new IllegalArgumentException(error);
         }
-        Card card = findInStock(cardId);
+        Card card = cardManager.getCardById(cardId);
         player.deductCoins(card.getPrice());
         player.addCardToHand(card);
-        currentStock.removeIf(c -> c.getId() == cardId);
         return card.copy();
     }
 

@@ -203,9 +203,15 @@ public class GameManager {
         int targetPos = startPos + roll;
 
         // Part 10: If roll exceeds 100, stay at current tile
+        List<Integer> movePath = new ArrayList<>();
+        movePath.add(startPos);
         if (targetPos > Constants.FINISH_TILE) {
             log(player.getName() + (isReroll ? " ทอยใหม่ได้ " : " ทอยได้ ") + roll + " (เกิน 100 — หยุดอยู่ที่ช่อง " + startPos + ")");
         } else {
+            // Record step-by-step tile path (e.g. roll 5: 3 -> 4 -> 5 -> 6 -> 7 -> 8)
+            for (int step = startPos + 1; step <= targetPos; step++) {
+                movePath.add(step);
+            }
             player.setPosition(targetPos);
             StringBuilder summary = new StringBuilder();
             summary.append(player.getName())
@@ -213,20 +219,26 @@ public class GameManager {
                     .append(roll)
                     .append(" -> ช่อง ").append(targetPos);
 
-            // Resolve landing effects (tiles, snakes, ladders, traps)
+            // Resolve landing effects (tiles, snakes, ladders, traps, shop)
             String effects = resolveLandingEffects(player, 0);
+            if (player.getPosition() != targetPos) {
+                movePath.add(player.getPosition());
+            }
             summary.append(effects);
             log(summary.toString());
         }
+        player.setLastMovePath(movePath);
 
         // Check victory (Tile 100)
         if (checkAndHandleVictory(player)) {
             return null;
         }
 
-        // If player holds a Dice Reroll charge, let them choose to reroll or end turn; otherwise advance automatically
-        if (!player.isHasRerollCharge()) {
+        // Pause turn if player has Dice Reroll OR landed on a Shop Tile (so they can buy from 25 cards!)
+        if (!player.isHasRerollCharge() && !player.isCanShopThisTurn()) {
             advanceTurnAndCheckEvents();
+        } else if (player.isCanShopThisTurn()) {
+            log(player.getName() + " ตกช่องร้านค้า! เลือกซื้อการ์ดจากทั้งหมด 25 ใบได้เลย แล้วกดจบเทิร์น");
         } else {
             log(player.getName() + " สามารถกด 'ทอยลูกเต๋าใหม่' หรือ 'จบเทิร์น' ได้!");
         }
@@ -248,6 +260,7 @@ public class GameManager {
             return "You must roll the dice before ending your turn.";
         }
         player.setHasRerollCharge(false);
+        player.setCanShopThisTurn(false);
         advanceTurnAndCheckEvents();
         return null;
     }
@@ -324,6 +337,9 @@ public class GameManager {
         Player player = getPlayer(playerId);
         if (player == null) {
             return "Player not found.";
+        }
+        if (!player.isCanShopThisTurn()) {
+            return "ต้องเดินไปตกที่ช่องร้านค้า (🛒) บนกระดานก่อนจึงจะซื้อการ์ดได้!";
         }
         String error = cardShop.validatePurchase(player, cardId);
         if (error != null) {
@@ -409,6 +425,11 @@ public class GameManager {
                         lastSoundCue = "TRAP";
                         sb.append(" | ช่องกับดักธรรมชาติ! ถอยหลัง 2 ช่องไปที่ ").append(next);
                     }
+                }
+                case SHOP -> {
+                    player.setCanShopThisTurn(true);
+                    lastSoundCue = "COIN";
+                    sb.append(" | 🛒 ตกช่องร้านค้า! เปิดร้านซื้อการ์ดจาก 25 ใบได้");
                 }
                 case SPECIAL -> {
                     int roll = dice.nextInt(3);
@@ -522,8 +543,20 @@ public class GameManager {
 
         if (phase == GameState.Phase.PLAYING && turnManager.isPlayersTurn(players, current.getPlayerId())) {
             rollDice(current.getPlayerId());
-            if (phase == GameState.Phase.PLAYING && turnManager.isPlayersTurn(players, current.getPlayerId()) && current.isRolledThisTurn()) {
-                endTurn(current.getPlayerId());
+            if (phase == GameState.Phase.PLAYING && turnManager.isPlayersTurn(players, current.getPlayerId())) {
+                if (current.isCanShopThisTurn() && current.getHand().size() < Constants.MAX_HAND_SIZE && current.getCoins() >= 3) {
+                    List<Card> all25 = cardShop.getStockCopy();
+                    Collections.shuffle(all25);
+                    for (Card shopCard : all25) {
+                        if (cardShop.validatePurchase(current, shopCard.getId()) == null) {
+                            buyCard(current.getPlayerId(), shopCard.getId());
+                            break;
+                        }
+                    }
+                }
+                if (current.isRolledThisTurn()) {
+                    endTurn(current.getPlayerId());
+                }
             }
         }
         return true;

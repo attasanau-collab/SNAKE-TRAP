@@ -108,9 +108,16 @@ class CardAndTrapTest {
         gm.submitCardSelection("P2", List.of(11, 12, 13, 14, 15));
 
         Player buyer = gm.getPlayer("P1");
+        assertEquals(25, gm.getCardShop().getStockCopy().size(), "Shop exposes all 25 cards");
         Card shopCard = gm.getCardShop().getStockCopy().stream()
                 .filter(c -> !buyer.hasCardInHand(c.getId()))
                 .findFirst().orElseThrow();
+
+        // Must land on a Shop tile first -> rejected when not on Shop tile
+        assertNotNull(gm.buyCard("P1", shopCard.getId()));
+
+        // Simulate landing on a Shop tile
+        buyer.setCanShopThisTurn(true);
 
         // Hand is full (5/5) -> rejected
         assertNotNull(gm.buyCard("P1", shopCard.getId()));
@@ -125,5 +132,11 @@ class CardAndTrapTest {
         assertNull(gm.buyCard("P1", shopCard.getId()));
         assertEquals(10 - shopCard.getPrice(), buyer.getCoins());
         assertTrue(buyer.hasCardInHand(shopCard.getId()));
+
+        // Opponent sees P1's handCount (5) for card backs, but NOT P1's actual card identities!
+        GameState rivalView = gm.buildStateFor("P2");
+        Player p1AsSeenByRival = rivalView.getPlayerById("P1");
+        assertEquals(5, p1AsSeenByRival.getHandCount());
+        assertTrue(p1AsSeenByRival.getHand().isEmpty());
     }
 }

@@ -72,14 +72,15 @@ public class GameBoard {
     }
 
     private void populateSpecialTiles() {
-        // Assign deterministic-feeling balanced random Coin, Bonus, Natural Trap, and Special tiles
+        // Assign balanced random Coin, Bonus, Shop, Natural Trap, and Special tiles
         Set<Integer> used = new HashSet<>();
         used.add(Constants.START_TILE);
         used.add(Constants.FINISH_TILE);
 
-        assignRandomTiles(used, TileType.COIN, 14, 2);
+        assignRandomTiles(used, TileType.SHOP, 6, 0);
+        assignRandomTiles(used, TileType.COIN, 13, 2);
         assignRandomTiles(used, TileType.BONUS, 6, 3);
-        assignRandomTiles(used, TileType.SPECIAL, 6, 0);
+        assignRandomTiles(used, TileType.SPECIAL, 5, 0);
         assignRandomTiles(used, TileType.TRAP, 5, 0);
     }
 

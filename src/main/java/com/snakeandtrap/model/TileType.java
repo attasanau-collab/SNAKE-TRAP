@@ -11,6 +11,7 @@ public enum TileType {
     SNAKE,
     LADDER,
     SPECIAL,
+    SHOP,
     START,
     FINISH
 }

@@ -65,6 +65,7 @@ public class TurnManager {
         Player active = getCurrentPlayer(players);
         if (active != null) {
             active.setRolledThisTurn(false);
+            active.setCanShopThisTurn(false);
         }
         return newRound;
     }

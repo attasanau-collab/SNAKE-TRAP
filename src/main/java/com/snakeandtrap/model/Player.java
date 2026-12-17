@@ -20,6 +20,9 @@ public class Player implements Serializable {
     private int previousPosition = Constants.START_TILE;
     private int coins = Constants.STARTING_COINS;
     private List<Card> hand = new ArrayList<>();
+    private int handCount;
+    private boolean canShopThisTurn;
+    private List<Integer> lastMovePath = new ArrayList<>();
 
     // Room & Connection Flags
     private boolean host;
@@ -63,6 +66,11 @@ public class Player implements Serializable {
         p.position = this.position;
         p.previousPosition = this.previousPosition;
         p.coins = this.coins;
+        p.handCount = this.hand != null ? this.hand.size() : this.handCount;
+        p.canShopThisTurn = this.canShopThisTurn;
+        if (this.lastMovePath != null) {
+            p.lastMovePath = new ArrayList<>(this.lastMovePath);
+        }
         if (includeHand && this.hand != null) {
             for (Card c : this.hand) {
                 p.hand.add(c.copy());
@@ -159,6 +167,9 @@ public class Player implements Serializable {
         this.previousPosition = Constants.START_TILE;
         this.coins = Constants.STARTING_COINS;
         this.hand.clear();
+        this.handCount = 0;
+        this.canShopThisTurn = false;
+        this.lastMovePath.clear();
         this.cardsConfirmed = false;
         this.skipTurns = 0;
         this.frozenTurns = 0;
@@ -191,7 +202,18 @@ public class Player implements Serializable {
     public int getCoins() { return coins; }
     public void setCoins(int coins) { this.coins = Math.max(0, coins); }
     public List<Card> getHand() { return hand; }
-    public void setHand(List<Card> hand) { this.hand = hand != null ? new ArrayList<>(hand) : new ArrayList<>(); }
+    public void setHand(List<Card> hand) {
+        this.hand = hand != null ? new ArrayList<>(hand) : new ArrayList<>();
+        this.handCount = this.hand.size();
+    }
+    public int getHandCount() { return !hand.isEmpty() ? hand.size() : handCount; }
+    public void setHandCount(int handCount) { this.handCount = Math.max(0, handCount); }
+    public boolean isCanShopThisTurn() { return canShopThisTurn; }
+    public void setCanShopThisTurn(boolean canShopThisTurn) { this.canShopThisTurn = canShopThisTurn; }
+    public List<Integer> getLastMovePath() { return lastMovePath; }
+    public void setLastMovePath(List<Integer> lastMovePath) {
+        this.lastMovePath = lastMovePath != null ? new ArrayList<>(lastMovePath) : new ArrayList<>();
+    }
     public boolean isHost() { return host; }
     public void setHost(boolean host) { this.host = host; }
     public boolean isReady() { return ready; }

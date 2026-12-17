@@ -26,7 +26,8 @@ public class CardView extends VBox {
     public enum Size {
         // True tall vertical trading-card proportions (~2:3 portrait ratio)
         PORTRAIT(184, 286, 158, 114, 12.5, 11.5),      // Card Selection & Card Shop
-        HAND_PORTRAIT(132, 208, 110, 78, 11.0, 10.2),  // Right-side tall cards in GameScreen
+        HAND_PORTRAIT(132, 208, 110, 78, 11.0, 10.2),  // Tall card
+        BOTTOM_HAND(114, 174, 94, 58, 10.2, 9.2),      // 5 horizontal cards side-by-side in bottom-right
         PREVIEW(228, 336, 198, 142, 14.0, 12.5);       // Large Inspector Preview
 
         final double width;
@@ -68,13 +69,13 @@ public class CardView extends VBox {
         Label nameLbl = new Label(card.getName());
         nameLbl.setStyle("-fx-font-size: " + size.titleFont + "px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;");
         nameLbl.setWrapText(true);
-        nameLbl.setMaxHeight(size == Size.HAND_PORTRAIT ? 30 : 34);
+        nameLbl.setMaxHeight(size == Size.HAND_PORTRAIT || size == Size.BOTTOM_HAND ? 26 : 34);
         HBox.setHgrow(nameLbl, Priority.ALWAYS);
 
         Label costGem = new Label("🪙" + card.getPrice());
         costGem.setMinWidth(Region.USE_PREF_SIZE);
         costGem.setStyle("-fx-background-color: linear-gradient(to bottom, #F7D15C, #C98A14); "
-                + "-fx-text-fill: #101827; -fx-font-size: " + (size == Size.HAND_PORTRAIT ? "10px" : "11px")
+                + "-fx-text-fill: #101827; -fx-font-size: " + (size == Size.HAND_PORTRAIT || size == Size.BOTTOM_HAND ? "9.5px" : "11px")
                 + "; -fx-font-weight: bold; -fx-padding: 1 5 1 5; -fx-background-radius: 9;");
 
         topRibbon.getChildren().addAll(nameLbl, costGem);
@@ -507,6 +508,43 @@ public class CardView extends VBox {
         gc.fillPolygon(xs, ys, pts);
         gc.setFill(inner);
         gc.fillOval(cx - r * 0.32, cy - r * 0.32, r * 0.64, r * 0.64);
+    }
+
+    /**
+     * Renders a small ornate face-down Card Back for friends/opponents on the left panel.
+     */
+    public static StackPane createMiniCardBack(double width, double height) {
+        Canvas c = new Canvas(width, height);
+        GraphicsContext gc = c.getGraphicsContext2D();
+
+        gc.setFill(new LinearGradient(0, 0, width, height, false, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.web("#1E3A5F")), new Stop(0.5, Color.web("#112240")), new Stop(1, Color.web("#0A1529"))));
+        gc.fillRoundRect(1, 1, width - 2, height - 2, 6, 6);
+
+        gc.setStroke(Color.web("#F5C542", 0.85));
+        gc.setLineWidth(1.5);
+        gc.strokeRoundRect(1.5, 1.5, width - 3, height - 3, 6, 6);
+
+        gc.setStroke(Color.web("#F5C542", 0.35));
+        gc.setLineWidth(1.0);
+        gc.strokeRoundRect(4, 4, width - 8, height - 8, 4, 4);
+
+        // Center diamond emblem
+        double cx = width / 2.0;
+        double cy = height / 2.0;
+        double rx = width * 0.26;
+        double ry = height * 0.22;
+        gc.setFill(Color.web("#F5C542", 0.85));
+        gc.fillPolygon(
+                new double[]{cx, cx + rx, cx, cx - rx},
+                new double[]{cy - ry, cy, cy + ry, cy}, 4);
+        gc.setFill(Color.web("#17243A"));
+        gc.fillOval(cx - 2.5, cy - 2.5, 5, 5);
+
+        StackPane pane = new StackPane(c);
+        pane.setPrefSize(width, height);
+        pane.setMaxSize(width, height);
+        return pane;
     }
 
     private static void drawDownArrow(GraphicsContext gc, double cx, double cy, double len, Color color) {
