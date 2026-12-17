@@ -24,11 +24,11 @@ import javafx.scene.text.TextAlignment;
 public class CardView extends VBox {
 
     public enum Size {
-        // True tall vertical trading-card proportions (~2:3 portrait ratio)
-        PORTRAIT(184, 286, 158, 114, 12.5, 11.5),      // Card Selection & Card Shop
-        HAND_PORTRAIT(132, 208, 110, 78, 11.0, 10.2),  // Tall card
-        BOTTOM_HAND(114, 174, 94, 58, 10.2, 9.2),      // 5 horizontal cards side-by-side in bottom-right
-        PREVIEW(228, 336, 198, 142, 14.0, 12.5);       // Large Inspector Preview
+        // True tall vertical trading-card proportions — crisp, readable, zero truncation
+        PORTRAIT(184, 286, 158, 114, 13.0, 11.5),      // Card Selection & Card Shop
+        HAND_PORTRAIT(132, 208, 110, 78, 11.5, 10.5),  // Tall card
+        BOTTOM_HAND(144, 174, 122, 58, 11.5, 10.2),    // 5 crisp horizontal cards in bottom-right
+        PREVIEW(226, 326, 196, 136, 14.5, 12.5);       // Large Inspector Preview
 
         final double width;
         final double height;
@@ -72,11 +72,11 @@ public class CardView extends VBox {
         nameLbl.setMaxHeight(size == Size.HAND_PORTRAIT || size == Size.BOTTOM_HAND ? 26 : 34);
         HBox.setHgrow(nameLbl, Priority.ALWAYS);
 
-        Label costGem = new Label("🪙" + card.getPrice());
+        Label costGem = new Label(card.getPrice() + " $");
         costGem.setMinWidth(Region.USE_PREF_SIZE);
         costGem.setStyle("-fx-background-color: linear-gradient(to bottom, #F7D15C, #C98A14); "
-                + "-fx-text-fill: #101827; -fx-font-size: " + (size == Size.HAND_PORTRAIT || size == Size.BOTTOM_HAND ? "9.5px" : "11px")
-                + "; -fx-font-weight: bold; -fx-padding: 1 5 1 5; -fx-background-radius: 9;");
+                + "-fx-text-fill: #101827; -fx-font-size: " + (size == Size.HAND_PORTRAIT || size == Size.BOTTOM_HAND ? "10px" : "11px")
+                + "; -fx-font-weight: bold; -fx-padding: 1 6 1 6; -fx-background-radius: 9;");
 
         topRibbon.getChildren().addAll(nameLbl, costGem);
 
@@ -130,7 +130,7 @@ public class CardView extends VBox {
         getStyleClass().remove("game-card-selected");
         if (selected) {
             getStyleClass().add("game-card-selected");
-            statusBadge.setText(badgeText != null ? badgeText : "✓ เลือกแล้ว");
+            statusBadge.setText(badgeText != null ? badgeText : "✓ เลือก");
             statusBadge.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #FFF3B0;");
         } else {
             statusBadge.setText("#" + card.getId());

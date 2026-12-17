@@ -6,6 +6,7 @@ import com.snakeandtrap.model.GameState;
 import com.snakeandtrap.model.Player;
 import com.snakeandtrap.network.ConnectionManager;
 import com.snakeandtrap.util.Constants;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -13,17 +14,20 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.util.Duration;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * หน้าจอเล่นเกมหลัก (ตามเลย์เอาต์ที่ผู้ใช้กำหนด):
- * - ด้านซ้าย: รายชื่อผู้เล่นทุกคน + การ์ดด้านหลังขนาดเล็กของเพื่อน (เห็นเฉพาะหลังการ์ดตามจำนวนที่เหลือ) + ประวัติเหตุการณ์
- * - ตรงกลาง: กระดาน 3D (BoardCanvas 3D Perspective) เดินทีละช่องไม่กระโดดข้าม + ช่องร้านค้า 🛒
- * - ด้านล่างซ้าย: ลูกเต๋า 3D หมุนจริง + ปุ่มทอยลูกเต๋า / จบเทิร์น / ร้านค้า
- * - ด้านล่างขวา: แถวรูปการ์ดแนวยาวของคุณ 5 ใบเรียงแนวนอน + ปุ่มใช้การ์ดที่เลือก
+ * หน้าจอเล่นเกมหลักแบบ Balanced Studio Layout:
+ * - ด้านบน: ชื่อห้อง, รอบที่, แถบสถานะเทิร์นโดดเด่น, ปุ่มออก
+ * - ด้านซ้าย: ผู้เล่นทุกคน + การ์ดด้านหลังขนาดเล็กของเพื่อน (ครบ 4 คนไม่แออัด)
+ * - ตรงกลาง: กระดาน 3D Perspective ขนาดใหญ่ชัดเต็มตา เดินทีละช่อง
+ * - ด้านขวา: คำอธิบายสัญลักษณ์บนกระดาน + บันทึกเหตุการณ์ (ตัดบรรทัดอัตโนมัติ ไม่มีแถบเลื่อนแนวนอน)
+ * - ด้านล่างซ้าย: ลูกเต๋า 3D + ปุ่มทอยลูกเต๋า / จบเทิร์น / ร้านค้า 25 ใบ
+ * - ด้านล่างขวา: แถวการ์ดแนวยาว 5 ใบของคุณเรียงแนวนอนพร้อม Hover Lift + ปุ่มใช้การ์ด
  */
 public class GameScreen {
 
@@ -32,12 +36,14 @@ public class GameScreen {
 
     // Top HUD
     private final Label roomTitleLabel = new Label();
-    private final Label roundLabel = new Label();
+    private final Label roundBadge = new Label();
     private final Label turnBannerLabel = new Label();
     private final Label eventBannerLabel = new Label();
 
-    // Left Panel (Players + Friends' Mini Card Backs + Event Log)
+    // Left Panel (Players + Friends' Mini Card Backs)
     private final VBox playerRosterBox = new VBox(8);
+
+    // Right Panel (Legend + Word-Wrapped Action Log)
     private final ListView<String> actionLogList = new ListView<>();
 
     // Center Trap Mode Banner
@@ -46,15 +52,15 @@ public class GameScreen {
 
     // Bottom-Left (3D Dice & Controls)
     private final Dice3DView dice3DView = new Dice3DView(92);
-    private final Button rollDiceBtn = new Button("🎲 ทอยลูกเต๋า 3D");
-    private final Button endTurnBtn = new Button("⏭ จบเทิร์น");
-    private final Button shopBtn = new Button("🛒 ร้านค้า (25 ใบ)");
+    private final Button rollDiceBtn = new Button("ทอยลูกเต๋า 3D");
+    private final Button endTurnBtn = new Button("จบเทิร์น");
+    private final Button shopBtn = new Button("ร้านค้า (25 ใบ)");
     private final Label diceResultLabel = new Label("พร้อมทอยลูกเต๋า");
 
-    // Bottom-Right (Player's 5 Horizontal Tall Portrait Cards)
-    private final Label myHandHeaderLabel = new Label("🃏 การ์ดบนมือของคุณ (0/5)");
+    // Bottom-Right (Player's 5 Horizontal Cards)
+    private final Label myHandHeaderLabel = new Label("การ์ดบนมือของคุณ (0 / 5 ใบ)");
     private final HBox myCardsRow = new HBox(10);
-    private final Button useCardBtn = new Button("✨ ใช้การ์ดที่เลือก");
+    private final Button useCardBtn = new Button("ใช้การ์ดที่เลือก");
 
     private GameState currentState;
     private Card selectedHandCard;
@@ -67,12 +73,14 @@ public class GameScreen {
         root = new BorderPane();
 
         // ===== TOP BAR =====
-        HBox topBar = new HBox(16);
+        HBox topBar = new HBox(14);
         topBar.setAlignment(Pos.CENTER_LEFT);
         topBar.getStyleClass().add("top-hud-bar");
 
-        roomTitleLabel.setStyle("-fx-font-size: 16.5px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
-        roundLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #CBD5E1;");
+        roomTitleLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
+        roundBadge.setStyle("-fx-background-color: rgba(245, 197, 66, 0.16); -fx-text-fill: #F5C542; "
+                + "-fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 4 12; -fx-background-radius: 14; "
+                + "-fx-border-color: rgba(245, 197, 66, 0.45); -fx-border-radius: 14;");
 
         Region topSpacer1 = new Region();
         HBox.setHgrow(topSpacer1, Priority.ALWAYS);
@@ -84,7 +92,8 @@ public class GameScreen {
 
         Button leaveBtn = new Button("ออกจากเกม");
         leaveBtn.getStyleClass().add("btn-danger");
-        leaveBtn.setPadding(new Insets(6, 14, 6, 14));
+        leaveBtn.setPadding(new Insets(6, 16, 6, 16));
+        SceneManager.addHoverAnimation(leaveBtn);
         leaveBtn.setOnAction(e -> {
             Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "ต้องการออกจากห้องเกมและกลับหน้าหลักหรือไม่?", ButtonType.YES, ButtonType.NO);
             confirm.setHeaderText("ออกจากเกม?");
@@ -95,7 +104,7 @@ public class GameScreen {
             }
         });
 
-        topBar.getChildren().addAll(roomTitleLabel, roundLabel, topSpacer1, turnBannerLabel, topSpacer2, leaveBtn);
+        topBar.getChildren().addAll(roomTitleLabel, roundBadge, topSpacer1, turnBannerLabel, topSpacer2, leaveBtn);
 
         eventBannerLabel.setMaxWidth(Double.MAX_VALUE);
         eventBannerLabel.setAlignment(Pos.CENTER);
@@ -105,31 +114,25 @@ public class GameScreen {
 
         root.setTop(new VBox(topBar, eventBannerLabel));
 
-        // ===== LEFT PANEL: PLAYERS + MINI CARD BACKS + LOG =====
+        // ===== LEFT SIDEBAR: DEDICATED TO PLAYERS & FRIENDS' CARD BACKS =====
         VBox leftPanel = new VBox(10);
-        leftPanel.setPrefWidth(275);
+        leftPanel.setPrefWidth(262);
         leftPanel.setPadding(new Insets(12));
         leftPanel.getStyleClass().add("panel-card");
-        BorderPane.setMargin(leftPanel, new Insets(8, 6, 6, 10));
+        BorderPane.setMargin(leftPanel, new Insets(8, 4, 6, 10));
 
-        Label leftTitle = new Label("⚔  ผู้เล่น & การ์ดของเพื่อน");
-        leftTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
+        Label leftTitle = new Label("ผู้เล่นและการ์ดของเพื่อน");
+        leftTitle.setStyle("-fx-font-size: 14.5px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
 
         ScrollPane rosterScroll = new ScrollPane(playerRosterBox);
         rosterScroll.setFitToWidth(true);
-        rosterScroll.setPrefHeight(260);
-        VBox.setVgrow(rosterScroll, Priority.SOMETIMES);
+        VBox.setVgrow(rosterScroll, Priority.ALWAYS);
 
-        Label logTitle = new Label("📜 บันทึกเหตุการณ์");
-        logTitle.setStyle("-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
-        actionLogList.setPrefHeight(160);
-        VBox.setVgrow(actionLogList, Priority.ALWAYS);
-
-        leftPanel.getChildren().addAll(leftTitle, rosterScroll, logTitle, actionLogList);
+        leftPanel.getChildren().addAll(leftTitle, rosterScroll);
         root.setLeft(leftPanel);
 
-        // ===== CENTER: 3D PERSPECTIVE BOARD =====
-        boardCanvas = new BoardCanvas(760, 440);
+        // ===== CENTER: LARGE 3D PERSPECTIVE BOARD =====
+        boardCanvas = new BoardCanvas(720, 440);
         boardCanvas.setOnTileClicked(this::handleBoardTileClicked);
 
         trapModeBar.setAlignment(Pos.CENTER);
@@ -146,7 +149,7 @@ public class GameScreen {
 
         StackPane boardFrame = new StackPane(boardCanvas);
         boardFrame.setAlignment(Pos.CENTER);
-        boardFrame.setPadding(new Insets(4, 12, 4, 6));
+        boardFrame.setPadding(new Insets(2, 6, 2, 6));
 
         VBox centerBox = new VBox(4, trapModeBar, boardFrame);
         centerBox.setAlignment(Pos.CENTER);
@@ -156,16 +159,60 @@ public class GameScreen {
         boardFrame.heightProperty().addListener((obs, o, n) -> resizeBoard(boardFrame));
         root.setCenter(centerBox);
 
-        // ===== BOTTOM DOCK: [3D DICE CONTROLS]  |  [5 HORIZONTAL PORTRAIT CARDS ON RIGHT] =====
-        HBox bottomDock = new HBox(16);
+        // ===== RIGHT SIDEBAR: BOARD LEGEND + CLEAN WORD-WRAPPED EVENT LOG =====
+        VBox rightPanel = new VBox(10);
+        rightPanel.setPrefWidth(252);
+        rightPanel.setPadding(new Insets(12));
+        rightPanel.getStyleClass().add("panel-card");
+        BorderPane.setMargin(rightPanel, new Insets(8, 10, 6, 4));
+
+        Label legendTitle = new Label("สัญลักษณ์บนกระดาน");
+        legendTitle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
+
+        GridPane legendGrid = new GridPane();
+        legendGrid.setHgap(10);
+        legendGrid.setVgap(5);
+        legendGrid.setPadding(new Insets(6, 8, 6, 8));
+        legendGrid.setStyle("-fx-background-color: rgba(11, 18, 32, 0.72); -fx-background-radius: 10;");
+        legendGrid.add(legendChip("#F5C542", "+2 เหรียญ"), 0, 0);
+        legendGrid.add(legendChip("#A855F7", "ช่องร้านค้า"), 1, 0);
+        legendGrid.add(legendChip("#F28C28", "ช่องโบนัส +3"), 0, 1);
+        legendGrid.add(legendChip("#D94B4B", "งู / กับดัก"), 1, 1);
+        legendGrid.add(legendChip("#42A66C", "บันไดขึ้น"), 0, 2);
+        legendGrid.add(legendChip("#818CF8", "ช่องพิเศษ"), 1, 2);
+
+        Label logTitle = new Label("บันทึกเหตุการณ์ล่าสุด");
+        logTitle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
+
+        // Word-wrapped cells so log NEVER overflows horizontally
+        actionLogList.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                } else {
+                    setText(item);
+                    setWrapText(true);
+                    setPrefWidth(205);
+                }
+            }
+        });
+        VBox.setVgrow(actionLogList, Priority.ALWAYS);
+
+        rightPanel.getChildren().addAll(legendTitle, legendGrid, logTitle, actionLogList);
+        root.setRight(rightPanel);
+
+        // ===== BOTTOM DOCK: [3D DICE & CONTROLS] | [YOUR 5 HORIZONTAL CARDS] =====
+        HBox bottomDock = new HBox(14);
         bottomDock.setAlignment(Pos.CENTER_LEFT);
         bottomDock.getStyleClass().add("bottom-hud-bar");
-        bottomDock.setPadding(new Insets(8, 16, 10, 16));
+        bottomDock.setPadding(new Insets(8, 12, 10, 12));
 
-        // Bottom-Left: 3D Dice + Roll/End/Shop buttons
+        // Bottom-Left: 3D Dice + Action Buttons
         rollDiceBtn.getStyleClass().add("btn-gold");
-        rollDiceBtn.setPrefWidth(175);
-        rollDiceBtn.setPrefHeight(44);
+        rollDiceBtn.setPrefWidth(164);
+        rollDiceBtn.setPrefHeight(42);
         SceneManager.addHoverAnimation(rollDiceBtn);
         rollDiceBtn.setOnAction(e -> {
             exitTrapPlacementMode();
@@ -174,8 +221,8 @@ public class GameScreen {
         });
 
         endTurnBtn.getStyleClass().add("btn-emerald");
-        endTurnBtn.setPrefWidth(175);
-        endTurnBtn.setPrefHeight(36);
+        endTurnBtn.setPrefWidth(164);
+        endTurnBtn.setPrefHeight(34);
         endTurnBtn.setVisible(false);
         endTurnBtn.setManaged(false);
         endTurnBtn.setOnAction(e -> {
@@ -184,7 +231,7 @@ public class GameScreen {
         });
 
         shopBtn.getStyleClass().add("btn-primary");
-        shopBtn.setPrefWidth(175);
+        shopBtn.setPrefWidth(164);
         shopBtn.setPrefHeight(36);
         SceneManager.addHoverAnimation(shopBtn);
         shopBtn.setOnAction(e -> {
@@ -192,22 +239,21 @@ public class GameScreen {
             openCardShop();
         });
 
-        diceResultLabel.setStyle("-fx-text-fill: #F5C542; -fx-font-weight: bold; -fx-font-size: 12.5px;");
+        diceResultLabel.setStyle("-fx-text-fill: #F5C542; -fx-font-weight: bold; -fx-font-size: 12px;");
         diceResultLabel.setWrapText(true);
-        diceResultLabel.setMaxWidth(210);
+        diceResultLabel.setMaxWidth(168);
 
         VBox diceButtonsCol = new VBox(6, rollDiceBtn, endTurnBtn, shopBtn, diceResultLabel);
         diceButtonsCol.setAlignment(Pos.CENTER_LEFT);
 
-        HBox diceSection = new HBox(14, dice3DView, diceButtonsCol);
+        HBox diceSection = new HBox(12, dice3DView, diceButtonsCol);
         diceSection.setAlignment(Pos.CENTER_LEFT);
-        diceSection.setPadding(new Insets(6, 12, 6, 8));
-        diceSection.setStyle("-fx-background-color: rgba(16, 24, 39, 0.72); -fx-background-radius: 14; -fx-border-color: rgba(245, 197, 66, 0.35); -fx-border-radius: 14;");
+        diceSection.setPrefWidth(286);
+        diceSection.setPadding(new Insets(8, 12, 8, 10));
+        diceSection.setStyle("-fx-background-color: rgba(16, 24, 39, 0.80); -fx-background-radius: 14; "
+                + "-fx-border-color: rgba(245, 197, 66, 0.38); -fx-border-radius: 14;");
 
-        Region bottomSpacer = new Region();
-        HBox.setHgrow(bottomSpacer, Priority.ALWAYS);
-
-        // Bottom-Right: Your 5 Horizontal Portrait Cards (exact placement from user's red drawing!)
+        // Bottom-Right: Your 5 Horizontal Cards spanning full remaining width cleanly
         HBox handHeaderBar = new HBox(12);
         handHeaderBar.setAlignment(Pos.CENTER_LEFT);
         myHandHeaderLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
@@ -215,29 +261,40 @@ public class GameScreen {
         HBox.setHgrow(hs, Priority.ALWAYS);
 
         useCardBtn.getStyleClass().add("btn-orange");
-        useCardBtn.setPadding(new Insets(5, 16, 5, 16));
+        useCardBtn.setPadding(new Insets(5, 18, 5, 18));
         useCardBtn.setDisable(true);
         SceneManager.addHoverAnimation(useCardBtn);
         useCardBtn.setOnAction(e -> handleUseSelectedCard());
         handHeaderBar.getChildren().addAll(myHandHeaderLabel, hs, useCardBtn);
 
-        myCardsRow.setAlignment(Pos.CENTER_RIGHT);
-        myCardsRow.setMinHeight(178);
+        myCardsRow.setAlignment(Pos.CENTER);
+        myCardsRow.setMinHeight(176);
 
         VBox myCardsDock = new VBox(6, handHeaderBar, myCardsRow);
-        myCardsDock.setAlignment(Pos.CENTER_RIGHT);
-        myCardsDock.setPadding(new Insets(6, 12, 6, 12));
-        myCardsDock.setStyle("-fx-background-color: rgba(16, 24, 39, 0.78); -fx-background-radius: 14; -fx-border-color: rgba(245, 197, 66, 0.45); -fx-border-radius: 14;");
+        myCardsDock.setAlignment(Pos.CENTER);
+        myCardsDock.setPadding(new Insets(7, 12, 7, 12));
+        myCardsDock.setStyle("-fx-background-color: rgba(16, 24, 39, 0.82); -fx-background-radius: 14; "
+                + "-fx-border-color: rgba(245, 197, 66, 0.45); -fx-border-radius: 14;");
+        HBox.setHgrow(myCardsDock, Priority.ALWAYS);
 
-        bottomDock.getChildren().addAll(diceSection, bottomSpacer, myCardsDock);
+        bottomDock.getChildren().addAll(diceSection, myCardsDock);
         root.setBottom(bottomDock);
 
         updateGameState(initialState);
     }
 
+    private HBox legendChip(String hex, String text) {
+        Circle dot = new Circle(5, Color.web(hex));
+        Label lbl = new Label(text);
+        lbl.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #E2E8F0;");
+        HBox row = new HBox(6, dot, lbl);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
     private void resizeBoard(StackPane frame) {
-        double w = Math.max(460, frame.getWidth() - 18);
-        double h = Math.max(320, frame.getHeight() - 12);
+        double w = Math.max(480, frame.getWidth() - 12);
+        double h = Math.max(320, frame.getHeight() - 8);
         boardCanvas.setWidth(w);
         boardCanvas.setHeight(h);
         boardCanvas.render();
@@ -251,8 +308,8 @@ public class GameScreen {
         boolean isMyTurn = myId != null && myId.equals(state.getCurrentTurnPlayerId());
 
         // Top HUD
-        roomTitleLabel.setText("🏰 " + state.getRoomName() + "  [" + state.getRoomId() + "]");
-        roundLabel.setText("รอบที่ " + state.getRoundNumber() + (state.isDoubleRewardActive() ? "  •  เหรียญ x2!" : ""));
+        roomTitleLabel.setText(state.getRoomName() + "  [" + state.getRoomId() + "]");
+        roundBadge.setText("รอบที่ " + state.getRoundNumber() + (state.isDoubleRewardActive() ? "  •  เหรียญ x2!" : ""));
 
         Player activePlayer = state.getPlayerById(state.getCurrentTurnPlayerId());
         if (isMyTurn) {
@@ -260,26 +317,26 @@ public class GameScreen {
             turnBannerLabel.getStyleClass().setAll("turn-banner-yours");
         } else {
             String waitingName = activePlayer != null ? activePlayer.getName() : "ผู้เล่นอื่น";
-            turnBannerLabel.setText("⏳  รอเทิร์นของ " + waitingName);
+            turnBannerLabel.setText("รอเทิร์นของ " + waitingName);
             turnBannerLabel.getStyleClass().setAll("turn-banner-waiting");
             autoOpenedShopForCurrentTurn = false;
         }
 
         // Event / Trap Banner
         if (state.getLastEventTitle() != null && !state.getLastEventTitle().isBlank()) {
-            eventBannerLabel.setText("⚡ เหตุการณ์สุ่ม — " + state.getLastEventTitle() + ": " + state.getLastEventDescription());
+            eventBannerLabel.setText("เหตุการณ์สุ่ม — " + state.getLastEventTitle() + ": " + state.getLastEventDescription());
             eventBannerLabel.setVisible(true);
             eventBannerLabel.setManaged(true);
         } else if (state.getLastTriggeredTrapMessage() != null && !state.getLastTriggeredTrapMessage().isBlank()) {
-            eventBannerLabel.setText("💥 กับดักทำงาน! " + state.getLastTriggeredTrapMessage());
+            eventBannerLabel.setText("กับดักทำงาน! " + state.getLastTriggeredTrapMessage());
             eventBannerLabel.setVisible(true);
             eventBannerLabel.setManaged(true);
         }
 
-        // 3D Board Update (step-by-step tile hopping!)
+        // 3D Board Update
         boardCanvas.updateState(state, myId);
 
-        // Left Player Roster with Friends' Small Face-Down Card Backs!
+        // Left Player Roster + Friends' Mini Card Backs
         playerRosterBox.getChildren().clear();
         for (Player p : state.getPlayers()) {
             boolean active = p.getPlayerId().equals(state.getCurrentTurnPlayerId());
@@ -287,13 +344,13 @@ public class GameScreen {
             playerRosterBox.getChildren().add(buildPlayerCard(p, active, isLocal));
         }
 
-        // Bottom-Right 5 Horizontal Player Cards
+        // Bottom-Right 5 Horizontal Cards
         if (me != null && selectedHandCard != null && !me.hasCardInHand(selectedHandCard.getId())) {
             selectedHandCard = null;
         }
         rebuildMyCardsRow(me, isMyTurn);
 
-        // 3D Dice Animation Sync
+        // 3D Dice Sync
         if (state.getLastDiceRoll() >= 1 && state.getLastDiceRoll() <= 6) {
             Player roller = state.getPlayerById(state.getLastDicePlayerId());
             String rollerName = roller != null ? roller.getName() : "ผู้เล่น";
@@ -303,34 +360,33 @@ public class GameScreen {
                 lastAnimatedRollSignature = signature;
                 dice3DView.rollToFace(state.getLastDiceRoll());
             }
-            diceResultLabel.setText("ผลล่าสุด: " + rollerName + " ได้ " + state.getLastDiceRoll() + " แต้ม");
+            diceResultLabel.setText("ล่าสุด: " + rollerName + " ได้ " + state.getLastDiceRoll() + " แต้ม");
         }
 
-        // Turn Controls + Shop Tile Auto-Popup
         boolean canShop = isMyTurn && me != null && me.isCanShopThisTurn();
         boolean canRoll = isMyTurn && me != null && (!me.isRolledThisTurn() || me.isHasRerollCharge());
         rollDiceBtn.setDisable(!canRoll);
 
         if (me != null && me.isRolledThisTurn() && (me.isHasRerollCharge() || me.isCanShopThisTurn())) {
-            rollDiceBtn.setText(me.isHasRerollCharge() ? "🎲 ทอยลูกเต๋าใหม่" : "🎲 ทอยแล้ว");
+            rollDiceBtn.setText(me.isHasRerollCharge() ? "ทอยลูกเต๋าใหม่" : "ทอยแล้ว");
             endTurnBtn.setVisible(true);
             endTurnBtn.setManaged(true);
         } else {
-            rollDiceBtn.setText("🎲 ทอยลูกเต๋า 3D");
+            rollDiceBtn.setText("ทอยลูกเต๋า 3D");
             endTurnBtn.setVisible(false);
             endTurnBtn.setManaged(false);
         }
 
         if (canShop) {
             shopBtn.getStyleClass().setAll("btn-gold");
-            shopBtn.setText("🛒 เปิดร้านค้า (ซื้อได้เลย!)");
+            shopBtn.setText("เปิดร้านค้า (ซื้อได้เลย!)");
             if (!autoOpenedShopForCurrentTurn && openShopModal == null) {
                 autoOpenedShopForCurrentTurn = true;
                 openCardShop();
             }
         } else {
             shopBtn.getStyleClass().setAll("btn-primary");
-            shopBtn.setText("🛒 ดูร้านค้า (25 ใบ)");
+            shopBtn.setText("ดูร้านค้า (25 ใบ)");
         }
 
         // Event Log
@@ -347,37 +403,41 @@ public class GameScreen {
     private VBox buildPlayerCard(Player p, boolean activeTurn, boolean isLocal) {
         VBox box = new VBox(5);
         box.setPadding(new Insets(8, 10, 8, 10));
-        box.setStyle("-fx-background-color: " + (activeTurn ? "rgba(37, 74, 60, 0.85)" : "rgba(15, 23, 42, 0.84)")
-                + "; -fx-background-radius: 11; -fx-border-radius: 11; -fx-border-width: " + (activeTurn ? "2" : "1")
-                + "; -fx-border-color: " + (activeTurn ? "#F5C542" : "rgba(148,163,184,0.28)") + ";");
+        box.setStyle("-fx-background-color: " + (activeTurn ? "rgba(37, 74, 60, 0.88)" : "rgba(15, 23, 42, 0.85)")
+                + "; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-width: " + (activeTurn ? "2" : "1")
+                + "; -fx-border-color: " + (activeTurn ? "#F5C542" : "rgba(148,163,184,0.26)") + ";");
 
         HBox top = new HBox(7);
         top.setAlignment(Pos.CENTER_LEFT);
-        Circle dot = new Circle(8, Color.web(Constants.getPlayerHexColor(p.getColor())));
+        Circle dot = new Circle(7.5, Color.web(Constants.getPlayerHexColor(p.getColor())));
         dot.setStroke(Color.WHITE);
         dot.setStrokeWidth(1.5);
-        Label name = new Label(p.getName() + (isLocal ? " (คุณ)" : "") + (activeTurn ? " ◀" : ""));
+        Label name = new Label(p.getName() + (isLocal ? " (คุณ)" : ""));
         name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #FFFFFF;");
-        top.getChildren().addAll(dot, name);
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        Label tilePill = new Label("ช่อง " + p.getPosition());
+        tilePill.setStyle("-fx-background-color: rgba(255,255,255,0.10); -fx-text-fill: #E2E8F0; "
+                + "-fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 2 7; -fx-background-radius: 8;");
+        top.getChildren().addAll(dot, name, sp, tilePill);
 
-        HBox stats = new HBox(10);
-        Label posLbl = new Label("📍 ช่อง " + p.getPosition());
-        posLbl.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #CBD5E1; -fx-font-weight: bold;");
-        Label coinLbl = new Label("🪙 " + p.getCoins() + " เหรียญ");
-        coinLbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #F5C542; -fx-font-weight: bold;");
+        HBox stats = new HBox(8);
+        stats.setAlignment(Pos.CENTER_LEFT);
+        Label coinLbl = new Label(p.getCoins() + " เหรียญ");
+        coinLbl.setStyle("-fx-background-color: rgba(245, 197, 66, 0.18); -fx-text-fill: #F5C542; "
+                + "-fx-font-size: 11.5px; -fx-font-weight: bold; -fx-padding: 1 7; -fx-background-radius: 8;");
         Label statusLbl = new Label(p.getStatusSummary());
         statusLbl.setStyle("-fx-font-size: 11px; -fx-text-fill: " + (p.hasNegativeStatus() ? "#FCA5A5" : "#94A3B8") + ";");
-        stats.getChildren().addAll(posLbl, coinLbl, statusLbl);
+        stats.getChildren().addAll(coinLbl, statusLbl);
 
         box.getChildren().addAll(top, stats);
 
-        // Friends/Opponents show small FACE-DOWN CARD BACKS matching their remaining handCount (never revealing faces!)
         if (!isLocal) {
             int remaining = p.getHandCount();
             HBox backsRow = new HBox(5);
             backsRow.setAlignment(Pos.CENTER_LEFT);
             backsRow.setPadding(new Insets(2, 0, 0, 0));
-            Label cardCountLbl = new Label("การ์ด (" + remaining + "/5):");
+            Label cardCountLbl = new Label("การ์ด " + remaining + "/5:");
             cardCountLbl.setStyle("-fx-font-size: 11px; -fx-text-fill: #94A3B8;");
             backsRow.getChildren().add(cardCountLbl);
 
@@ -387,7 +447,7 @@ public class GameScreen {
                 backsRow.getChildren().add(emptyLbl);
             } else {
                 for (int i = 0; i < remaining; i++) {
-                    backsRow.getChildren().add(CardView.createMiniCardBack(22, 32));
+                    backsRow.getChildren().add(CardView.createMiniCardBack(22, 31));
                 }
             }
             box.getChildren().add(backsRow);
@@ -399,10 +459,10 @@ public class GameScreen {
     private void rebuildMyCardsRow(Player me, boolean isMyTurn) {
         myCardsRow.getChildren().clear();
         int count = (me != null) ? me.getHand().size() : 0;
-        myHandHeaderLabel.setText("🃏 การ์ดบนมือของคุณ (" + count + " / " + Constants.MAX_HAND_SIZE + " ใบ)");
+        myHandHeaderLabel.setText("การ์ดบนมือของคุณ (" + count + " / " + Constants.MAX_HAND_SIZE + " ใบ)");
 
         if (me == null || me.getHand().isEmpty()) {
-            Label empty = new Label("ใช้การ์ดหมดแล้ว! เดินไปตกช่องร้านค้า (🛒) บนกระดานเพื่อซื้อการ์ดเพิ่มจากทั้ง 25 ใบ");
+            Label empty = new Label("ใช้การ์ดหมดแล้ว — เดินไปตกช่องร้านค้า (SHOP) บนกระดานเพื่อซื้อการ์ดเพิ่มจากทั้ง 25 ใบ");
             empty.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 13px; -fx-padding: 36 20 36 20;");
             myCardsRow.getChildren().add(empty);
             useCardBtn.setDisable(true);
@@ -412,7 +472,20 @@ public class GameScreen {
         for (Card c : me.getHand()) {
             CardView cardView = new CardView(c, CardView.Size.BOTTOM_HAND, true);
             boolean isSel = selectedHandCard != null && selectedHandCard.getId() == c.getId();
-            cardView.setSelected(isSel, "★ เลือกอยู่");
+            cardView.setSelected(isSel, "✓ เลือก");
+
+            // Smooth hover lift animation on player hand cards
+            cardView.setOnMouseEntered(e -> {
+                TranslateTransition tt = new TranslateTransition(Duration.millis(110), cardView);
+                tt.setToY(-7);
+                tt.play();
+            });
+            cardView.setOnMouseExited(e -> {
+                TranslateTransition tt = new TranslateTransition(Duration.millis(110), cardView);
+                tt.setToY(0);
+                tt.play();
+            });
+
             cardView.setOnMouseClicked(e -> {
                 SoundManager.playClick();
                 selectedHandCard = c;
@@ -423,11 +496,11 @@ public class GameScreen {
 
         useCardBtn.setDisable(!isMyTurn || selectedHandCard == null);
         if (selectedHandCard != null && selectedHandCard.getType() == CardType.TRAP) {
-            useCardBtn.setText("📍 วางกับดัก (" + selectedHandCard.getName() + ")");
+            useCardBtn.setText("วางกับดัก: " + selectedHandCard.getName());
         } else if (selectedHandCard != null) {
-            useCardBtn.setText("✨ ใช้การ์ด (" + selectedHandCard.getName() + ")");
+            useCardBtn.setText("ใช้การ์ด: " + selectedHandCard.getName());
         } else {
-            useCardBtn.setText("✨ ใช้การ์ดที่เลือก");
+            useCardBtn.setText("ใช้การ์ดที่เลือก");
         }
     }
 
@@ -437,7 +510,7 @@ public class GameScreen {
 
         if (selectedHandCard.getType() == CardType.TRAP) {
             pendingTrapCard = selectedHandCard;
-            trapModeLabel.setText("🎯 โหมดวางกับดัก (" + pendingTrapCard.getName() + "): คลิกเลือกช่องบนกระดาน 3D (2–99) เพื่อซ่อนกับดัก!");
+            trapModeLabel.setText("โหมดวางกับดัก (" + pendingTrapCard.getName() + "): คลิกเลือกช่องบนกระดาน 3D (2–99) เพื่อซ่อนกับดัก");
             trapModeBar.setVisible(true);
             trapModeBar.setManaged(true);
             boardCanvas.setTrapPlacementMode(true);

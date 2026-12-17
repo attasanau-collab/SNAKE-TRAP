@@ -45,7 +45,7 @@ public class CardShopScreen {
 
         HBox header = new HBox(16);
         header.setAlignment(Pos.CENTER_LEFT);
-        Label title = new Label("🛒  ร้านค้าการ์ดเวทมนตร์ (เลือกซื้อได้จากทั้ง 25 ใบ)");
+        Label title = new Label("ร้านค้าการ์ดเวทมนตร์ (เลือกซื้อได้จากทั้ง 25 ใบ)");
         title.getStyleClass().add("section-header");
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
@@ -127,10 +127,10 @@ public class CardShopScreen {
 
         int coins = me != null ? me.getCoins() : 0;
         int handSize = me != null ? me.getHand().size() : 0;
-        balanceLabel.setText("🪙 " + coins + " เหรียญ");
+        balanceLabel.setText(coins + " เหรียญ");
         handInfoLabel.setText("การ์ดบนมือคุณ: " + handSize + " / " + Constants.MAX_HAND_SIZE + " ใบ"
-                + (canShop ? "  •  🛒 คุณอยู่ที่ช่องร้านค้า! เลือกซื้อการ์ดได้เลย"
-                : "  •  ดูรายการการ์ด 25 ใบ (ต้องตกช่องร้านค้า 🛒 บนกระดานก่อนจึงจะกดซื้อได้)"));
+                + (canShop ? "  •  คุณอยู่ที่ช่องร้านค้า! เลือกซื้อการ์ดได้เลย"
+                : "  •  ดูรายการการ์ด 25 ใบ (ต้องตกช่องร้านค้า SHOP บนกระดานก่อนจึงจะกดซื้อได้)"));
 
         stockGrid.getChildren().clear();
         List<Card> stock = state.getShopStock();
@@ -155,13 +155,13 @@ public class CardShopScreen {
         boolean handHasSpace = me != null && me.getHand().size() < Constants.MAX_HAND_SIZE;
         boolean alreadyOwned = me != null && me.hasCardInHand(card.getId());
 
-        Button buyBtn = new Button("ซื้อการ์ด  (" + card.getPrice() + " 🪙)");
+        Button buyBtn = new Button("ซื้อการ์ด (" + card.getPrice() + " เหรียญ)");
         buyBtn.getStyleClass().add("btn-gold");
         buyBtn.setPrefWidth(184);
 
         if (!canShop) {
             buyBtn.setDisable(true);
-            buyBtn.setText("ต้องตกช่องร้านค้า 🛒");
+            buyBtn.setText("ต้องตกช่องร้านค้า");
         } else if (alreadyOwned) {
             buyBtn.setDisable(true);
             buyBtn.setText("มีการ์ดนี้แล้ว");
@@ -170,7 +170,7 @@ public class CardShopScreen {
             buyBtn.setText("การ์ดเต็มมือ (5/5)");
         } else if (!canAfford) {
             buyBtn.setDisable(true);
-            buyBtn.setText("เหรียญไม่พอ (" + card.getPrice() + " 🪙)");
+            buyBtn.setText("เหรียญไม่พอ (" + card.getPrice() + " $)");
         }
 
         buyBtn.setOnAction(e -> {

@@ -429,7 +429,7 @@ public class GameManager {
                 case SHOP -> {
                     player.setCanShopThisTurn(true);
                     lastSoundCue = "COIN";
-                    sb.append(" | 🛒 ตกช่องร้านค้า! เปิดร้านซื้อการ์ดจาก 25 ใบได้");
+                    sb.append(" | ตกช่องร้านค้า! เปิดร้านซื้อการ์ดจาก 25 ใบได้");
                 }
                 case SPECIAL -> {
                     int roll = dice.nextInt(3);

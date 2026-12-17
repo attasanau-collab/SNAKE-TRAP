@@ -184,7 +184,7 @@ public class BoardCanvas extends Canvas {
     // =========================================================================
 
     private double getFocalScale() {
-        return Math.min(getWidth() * 1.18, getHeight() * 1.48);
+        return Math.min(getWidth() * 1.42, getHeight() * 1.72);
     }
 
     private double[] project3D(double wx, double wy, double wz) {
@@ -427,12 +427,16 @@ public class BoardCanvas extends Canvas {
                 gc.fillText("เส้นชัย", cx, cy + tilePx * 0.18);
             }
             case SHOP -> {
+                double bw = tilePx * 0.44;
+                double bh = tilePx * 0.22;
                 gc.setFill(Color.web("#F5C542"));
-                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, tilePx * 0.26));
-                gc.fillText("🛒", cx, cy - tilePx * 0.10);
-                gc.setFill(Color.web("#E9D5FF"));
-                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, tilePx * 0.16));
-                gc.fillText("ร้านค้า", cx, cy + tilePx * 0.18);
+                gc.fillRoundRect(cx - bw / 2, cy - tilePx * 0.22, bw, bh, 4, 4);
+                gc.setFill(Color.web("#101827"));
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(8, tilePx * 0.14)));
+                gc.fillText("SHOP", cx, cy - tilePx * 0.11);
+                gc.setFill(Color.web("#F3E8FF"));
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, Math.max(8, tilePx * 0.16)));
+                gc.fillText("ร้านค้า", cx, cy + tilePx * 0.17);
             }
             case COIN -> {
                 double r = tilePx * 0.16;

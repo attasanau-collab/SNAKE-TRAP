@@ -142,7 +142,7 @@ public class VictoryScreen {
         HBox.setHgrow(sp, Priority.ALWAYS);
 
         Label statsLbl = new Label(String.format(
-                "ช่อง %d/100   |   🪙 %d เหรียญ   |   🃏 ใช้ %d การ์ด   |   💥 วาง %d กับดัก   |   🪜 %d / 🐍 %d",
+                "ช่อง %d/100   |   %d เหรียญ   |   ใช้ %d การ์ด   |   วาง %d กับดัก   |   บันได %d / งู %d",
                 p.getPosition(), p.getCoins(), p.getCardsUsed(), p.getTrapsPlaced(), p.getLaddersClimbed(), p.getSnakesHit()
         ));
         statsLbl.setStyle("-fx-font-size: 13px; -fx-text-fill: #E2E8F0; -fx-font-weight: bold;");

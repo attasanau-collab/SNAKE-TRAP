@@ -51,8 +51,8 @@ public class MainMenu {
         centerBox.getStyleClass().add("panel-card");
 
         // Logo Emblem
-        Label crest = new Label("🐍  ✦  🪜");
-        crest.setStyle("-fx-font-size: 26px; -fx-text-fill: #F5C542;");
+        Label crest = new Label("✦  ◆  ✦");
+        crest.setStyle("-fx-font-size: 22px; -fx-text-fill: #F5C542;");
 
         Label title = new Label(Constants.GAME_TITLE);
         title.getStyleClass().add("title-gold");
@@ -64,14 +64,14 @@ public class MainMenu {
         headerBox.setAlignment(Pos.CENTER);
         headerBox.setPadding(new Insets(0, 0, 10, 0));
 
-        // Required 7 Menu Buttons (Part 3) — Thai Default
+        // Required 7 Menu Buttons (Part 3) — Thai Default, zero broken emoji boxes
         Button playBtn = createMenuButton("▶  เริ่มเล่นทันที (PLAY)", "btn-gold");
-        Button friendsBtn = createMenuButton("⚔  เล่นกับเพื่อนผ่าน LAN / Wi-Fi", "btn-emerald");
-        Button createRoomBtn = createMenuButton("🏰  สร้างห้อง", "btn-primary");
-        Button joinRoomBtn = createMenuButton("🚪  เข้าร่วมห้อง", "btn-primary");
-        Button howToPlayBtn = createMenuButton("📜  วิธีเล่น", "btn-primary");
+        Button friendsBtn = createMenuButton("★  เล่นกับเพื่อนผ่าน LAN / Wi-Fi", "btn-emerald");
+        Button createRoomBtn = createMenuButton("+  สร้างห้อง", "btn-primary");
+        Button joinRoomBtn = createMenuButton("»  เข้าร่วมห้อง", "btn-primary");
+        Button howToPlayBtn = createMenuButton("?  วิธีเล่น", "btn-primary");
         Button settingsBtn = createMenuButton("⚙  ตั้งค่า", "btn-primary");
-        Button exitBtn = createMenuButton("✖  ออกจากเกม", "btn-danger");
+        Button exitBtn = createMenuButton("✕  ออกจากเกม", "btn-danger");
 
         // Wire Actions
         playBtn.setOnAction(e -> {

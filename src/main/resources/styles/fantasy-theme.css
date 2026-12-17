@@ -293,18 +293,44 @@
     -fx-padding: 5 14 5 14;
 }
 
-/* ScrollPane & ListView */
+/* ScrollPane & ListView — Sleek Dark Fantasy Scrollbars */
 .scroll-pane {
     -fx-background-color: transparent;
     -fx-background: transparent;
+    -fx-hbar-policy: never;
 }
 .scroll-pane > .viewport {
     -fx-background-color: transparent;
 }
+.scroll-bar:vertical, .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-pref-width: 9;
+    -fx-pref-height: 9;
+}
+.scroll-bar:vertical .track, .scroll-bar:horizontal .track {
+    -fx-background-color: rgba(15, 23, 42, 0.55);
+    -fx-background-radius: 6;
+}
+.scroll-bar:vertical .thumb, .scroll-bar:horizontal .thumb {
+    -fx-background-color: rgba(245, 197, 66, 0.45);
+    -fx-background-radius: 6;
+}
+.scroll-bar:vertical .thumb:hover, .scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: rgba(245, 197, 66, 0.85);
+}
+.scroll-bar .increment-button, .scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-pref-height: 0;
+    -fx-pref-width: 0;
+}
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
+}
 .list-view {
-    -fx-background-color: #0D1526;
-    -fx-control-inner-background: #0D1526;
-    -fx-border-color: rgba(245, 197, 66, 0.28);
+    -fx-background-color: rgba(11, 18, 32, 0.85);
+    -fx-control-inner-background: rgba(11, 18, 32, 0.85);
+    -fx-border-color: rgba(245, 197, 66, 0.25);
     -fx-border-radius: 10;
     -fx-background-radius: 10;
 }
@@ -312,10 +338,10 @@
     -fx-background-color: transparent;
     -fx-text-fill: #E2E8F0;
     -fx-padding: 5 8 5 8;
-    -fx-font-size: 12.5px;
+    -fx-font-size: 12px;
 }
 .list-cell:filled:selected {
-    -fx-background-color: rgba(245, 197, 66, 0.25);
+    -fx-background-color: rgba(245, 197, 66, 0.22);
     -fx-text-fill: #F5C542;
 }
 

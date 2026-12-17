@@ -47,7 +47,7 @@ public class CardSelectionScreen {
 
         HBox titleRow = new HBox(16);
         titleRow.setAlignment(Pos.CENTER_LEFT);
-        Label heading = new Label("🃏  เลือกชุดการ์ดเริ่มต้น (เลือก 5 จาก 25 ใบ)");
+        Label heading = new Label("เลือกชุดการ์ดเริ่มต้น (เลือก 5 จาก 25 ใบ)");
         heading.getStyleClass().add("section-header");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -60,7 +60,7 @@ public class CardSelectionScreen {
         Button trapBtn = filterBtn("การ์ดกับดัก (10)", CardType.TRAP, "btn-danger");
         Button luckBtn = filterBtn("การ์ดโชค (10)", CardType.LUCK, "btn-emerald");
         Button specBtn = filterBtn("การ์ดพิเศษ (5)", CardType.SPECIAL, "btn-primary");
-        Button randomBtn = new Button("🎲 สุ่มเร็ว 5 ใบ");
+        Button randomBtn = new Button("สุ่มเร็ว 5 ใบ");
         randomBtn.getStyleClass().add("btn-orange");
         randomBtn.setOnAction(e -> {
             if (confirmed) return;
