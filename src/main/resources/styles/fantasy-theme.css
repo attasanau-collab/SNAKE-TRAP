@@ -241,6 +241,21 @@
     -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.9), 18, 0.45, 0, 0) !important;
 }
 
+.trading-card-frame {
+    -fx-padding: 8;
+    -fx-background-radius: 13;
+    -fx-border-radius: 13;
+}
+
+.card-caption-below {
+    -fx-background-color: rgba(13, 21, 38, 0.92);
+    -fx-background-radius: 9;
+    -fx-border-color: rgba(245, 197, 66, 0.28);
+    -fx-border-width: 1;
+    -fx-border-radius: 9;
+    -fx-padding: 6 8 6 8;
+}
+
 /* Badges & Turn Banners */
 .turn-banner-yours {
     -fx-background-color: linear-gradient(to right, #2A7B4F, #42A66C);

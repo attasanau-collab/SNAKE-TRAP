@@ -157,7 +157,7 @@ public class GameScreen {
 
         // ===== RIGHT PANEL: HAND CARDS & SHOP =====
         VBox rightPanel = new VBox(10);
-        rightPanel.setPrefWidth(275);
+        rightPanel.setPrefWidth(292);
         rightPanel.setPadding(new Insets(12));
         rightPanel.getStyleClass().add("panel-card");
         BorderPane.setMargin(rightPanel, new Insets(10, 10, 10, 6));
@@ -375,40 +375,17 @@ public class GameScreen {
         }
 
         for (Card c : me.getHand()) {
-            VBox cardBox = new VBox(3);
-            String cls = switch (c.getType()) {
-                case TRAP -> "game-card-trap";
-                case LUCK -> "game-card-luck";
-                case SPECIAL -> "game-card-special";
-            };
-            cardBox.getStyleClass().add(cls);
-            if (selectedHandCard != null && selectedHandCard.getId() == c.getId()) {
-                cardBox.getStyleClass().add("game-card-selected");
-            }
-
-            HBox row = new HBox(6);
-            row.setAlignment(Pos.CENTER_LEFT);
-            Label title = new Label(c.getIconSymbol() + " " + c.getName());
-            title.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #FFFFFF;");
-            Region sp = new Region();
-            HBox.setHgrow(sp, Priority.ALWAYS);
-            Label typeTag = new Label(c.getType().name());
-            typeTag.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
-            row.getChildren().addAll(title, sp, typeTag);
-
-            Label shortDesc = new Label(c.getDescription());
-            shortDesc.setStyle("-fx-font-size: 11px; -fx-text-fill: #E2E8F0;");
-            shortDesc.setWrapText(true);
-
-            cardBox.getChildren().addAll(row, shortDesc);
-            cardBox.setOnMouseClicked(e -> {
+            CardView cardView = new CardView(c, CardView.Size.COMPACT, true);
+            boolean isSel = selectedHandCard != null && selectedHandCard.getId() == c.getId();
+            cardView.setSelected(isSel, "★ SELECTED");
+            cardView.setOnMouseClicked(e -> {
                 SoundManager.playClick();
                 selectedHandCard = c;
-                selectedCardTitle.setText(c.getIconSymbol() + " " + c.getName() + " (" + c.getType().getDisplayName() + ")");
+                selectedCardTitle.setText(c.getName() + " (" + c.getType().getDisplayName() + ")");
                 selectedCardDesc.setText(c.getDescription());
                 rebuildHandPanel(me, isMyTurn);
             });
-            handContainer.getChildren().add(cardBox);
+            handContainer.getChildren().add(cardView);
         }
 
         useCardBtn.setDisable(!isMyTurn || selectedHandCard == null);

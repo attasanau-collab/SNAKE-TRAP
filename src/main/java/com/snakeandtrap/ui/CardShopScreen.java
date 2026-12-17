@@ -10,6 +10,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.*;
 
 import java.util.List;
@@ -33,9 +34,9 @@ public class CardShopScreen {
         this.overlay.setStyle("-fx-background-color: rgba(5, 10, 20, 0.78);");
         this.overlay.setPadding(new Insets(24));
 
-        VBox modal = new VBox(16);
-        modal.setMaxWidth(760);
-        modal.setMaxHeight(580);
+        VBox modal = new VBox(14);
+        modal.setMaxWidth(840);
+        modal.setMaxHeight(670);
         modal.getStyleClass().add("panel-card");
 
         HBox header = new HBox(16);
@@ -53,6 +54,9 @@ public class CardShopScreen {
 
         stockGrid.setAlignment(Pos.CENTER);
         stockGrid.setPadding(new Insets(8));
+        ScrollPane stockScroll = new ScrollPane(stockGrid);
+        stockScroll.setFitToWidth(true);
+        VBox.setVgrow(stockScroll, Priority.ALWAYS);
 
         Button closeBtn = new Button("✖  CANCEL / CLOSE SHOP");
         closeBtn.getStyleClass().add("btn-primary");
@@ -66,7 +70,7 @@ public class CardShopScreen {
         HBox footer = new HBox(closeBtn);
         footer.setAlignment(Pos.CENTER);
 
-        modal.getChildren().addAll(header, subtitle, handInfoLabel, stockGrid, footer);
+        modal.getChildren().addAll(header, subtitle, handInfoLabel, stockScroll, footer);
         overlay.getChildren().add(modal);
 
         refresh(state, localPlayerId);
@@ -98,30 +102,11 @@ public class CardShopScreen {
     }
 
     private VBox buildShopCard(Card card, Player me, boolean myTurn) {
-        VBox box = new VBox(8);
-        box.setPrefWidth(215);
-        box.setPrefHeight(178);
+        VBox wrapper = new VBox(6);
+        wrapper.setAlignment(Pos.TOP_CENTER);
+        wrapper.setPrefWidth(190);
 
-        String typeStyle = switch (card.getType()) {
-            case TRAP -> "game-card-trap";
-            case LUCK -> "game-card-luck";
-            case SPECIAL -> "game-card-special";
-        };
-        box.getStyleClass().add(typeStyle);
-
-        Label title = new Label(card.getIconSymbol() + "  " + card.getName());
-        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;");
-        title.setWrapText(true);
-
-        Label meta = new Label(card.getType().getDisplayName() + "  •  🪙 " + card.getPrice() + " Coins");
-        meta.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
-
-        Label desc = new Label(card.getDescription());
-        desc.setStyle("-fx-font-size: 12px; -fx-text-fill: #E2E8F0;");
-        desc.setWrapText(true);
-
-        Region sp = new Region();
-        VBox.setVgrow(sp, Priority.ALWAYS);
+        CardView cardView = new CardView(card, CardView.Size.NORMAL, true);
 
         boolean canAfford = me != null && me.getCoins() >= card.getPrice();
         boolean handHasSpace = me != null && me.getHand().size() < Constants.MAX_HAND_SIZE;
@@ -129,7 +114,7 @@ public class CardShopScreen {
 
         Button buyBtn = new Button("BUY  (" + card.getPrice() + " 🪙)");
         buyBtn.getStyleClass().add("btn-gold");
-        buyBtn.setMaxWidth(Double.MAX_VALUE);
+        buyBtn.setMaxWidth(178);
 
         if (!myTurn) {
             buyBtn.setDisable(true);
@@ -150,8 +135,8 @@ public class CardShopScreen {
             ConnectionManager.getInstance().buyCard(card.getId());
         });
 
-        box.getChildren().addAll(title, meta, desc, sp, buyBtn);
-        return box;
+        wrapper.getChildren().addAll(cardView, buyBtn);
+        return wrapper;
     }
 
     public Parent getRoot() {

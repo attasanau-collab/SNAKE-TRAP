@@ -28,8 +28,9 @@ public class CardSelectionScreen {
     private final CardManager cardManager = new CardManager();
     private final Set<Integer> selectedCardIds = new LinkedHashSet<>();
 
-    private final FlowPane cardGrid = new FlowPane(12, 12);
+    private final FlowPane cardGrid = new FlowPane(14, 16);
     private final Label counterLabel = new Label("Selected: 0 / 5");
+    private final StackPane inspectorPreviewSlot = new StackPane();
     private final Label inspectorTitle = new Label("Select a Card to Inspect");
     private final Label inspectorMeta = new Label("");
     private final Label inspectorDesc = new Label("Click any card from the 25-card gallery to inspect its ability and add or remove it from your 5-card starting deck.");
@@ -121,7 +122,7 @@ public class CardSelectionScreen {
             ConnectionManager.getInstance().submitCardSelection(new ArrayList<>(selectedCardIds));
         });
 
-        rightPanel.getChildren().addAll(inspHeader, inspectorTitle, inspectorMeta, inspectorDesc, rSpacer, confirmBtn);
+        rightPanel.getChildren().addAll(inspHeader, inspectorPreviewSlot, inspectorTitle, inspectorMeta, inspectorDesc, rSpacer, confirmBtn);
         root.setRight(rightPanel);
 
         // Bottom Player Confirmation Status Bar
@@ -160,46 +161,11 @@ public class CardSelectionScreen {
     }
 
     private VBox createCardTile(Card card) {
-        VBox box = new VBox(6);
-        box.setPrefWidth(168);
-        box.setPrefHeight(168);
-        box.setAlignment(Pos.TOP_LEFT);
-
-        String typeStyle = switch (card.getType()) {
-            case TRAP -> "game-card-trap";
-            case LUCK -> "game-card-luck";
-            case SPECIAL -> "game-card-special";
-        };
-        box.getStyleClass().add(typeStyle);
+        CardView cardView = new CardView(card, CardView.Size.NORMAL, true);
         boolean isSelected = selectedCardIds.contains(card.getId());
-        if (isSelected) {
-            box.getStyleClass().add("game-card-selected");
-        }
+        cardView.setSelected(isSelected, "✓ PICKED");
 
-        HBox head = new HBox(6);
-        head.setAlignment(Pos.CENTER_LEFT);
-        Label icon = new Label(card.getIconSymbol());
-        icon.setStyle("-fx-font-size: 20px;");
-        Region sp = new Region();
-        HBox.setHgrow(sp, Priority.ALWAYS);
-        Label badge = new Label(isSelected ? "✓ PICKED" : "#" + card.getId());
-        badge.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: " + (isSelected ? "#F5C542" : "#CBD5E1") + ";");
-        head.getChildren().addAll(icon, sp, badge);
-
-        Label name = new Label(card.getName());
-        name.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;");
-        name.setWrapText(true);
-
-        Label cat = new Label(card.getType().getDisplayName() + " • " + card.getPrice() + "c");
-        cat.setStyle("-fx-font-size: 11px; -fx-text-fill: #F5C542; -fx-font-weight: bold;");
-
-        Label desc = new Label(card.getDescription());
-        desc.setStyle("-fx-font-size: 11.5px; -fx-text-fill: #E2E8F0;");
-        desc.setWrapText(true);
-
-        box.getChildren().addAll(head, name, cat, desc);
-
-        box.setOnMouseClicked(e -> {
+        cardView.setOnMouseClicked(e -> {
             inspectCard(card);
             if (confirmed) return;
             SoundManager.playClick();
@@ -215,11 +181,12 @@ public class CardSelectionScreen {
             refreshGrid();
         });
 
-        return box;
+        return cardView;
     }
 
     private void inspectCard(Card card) {
-        inspectorTitle.setText(card.getIconSymbol() + "  " + card.getName());
+        inspectorPreviewSlot.getChildren().setAll(new CardView(card, CardView.Size.PREVIEW, false));
+        inspectorTitle.setText(card.getName());
         inspectorMeta.setText(card.getType().getDisplayName() + "  |  Shop Price: " + card.getPrice() + " Coins  |  Uses: " + card.getMaxUses());
         inspectorDesc.setText(card.getDescription());
     }
