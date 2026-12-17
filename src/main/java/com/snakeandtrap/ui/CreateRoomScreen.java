@@ -30,7 +30,7 @@ public class CreateRoomScreen {
         card.setMaxWidth(640);
         card.getStyleClass().add("panel-card");
 
-        Label header = new Label("🏰  CREATE MULTIPLAYER ROOM");
+        Label header = new Label("🏰  สร้างห้องเล่นหลายคน");
         header.getStyleClass().add("section-header");
 
         GridPane form = new GridPane();
@@ -41,7 +41,7 @@ public class CreateRoomScreen {
         TextField playerNameField = new TextField(GameSettings.getInstance().getPlayerName());
         playerNameField.setPrefWidth(300);
 
-        TextField roomNameField = new TextField(GameSettings.getInstance().getPlayerName() + "'s Arena");
+        TextField roomNameField = new TextField("ห้องของ " + GameSettings.getInstance().getPlayerName());
         roomNameField.setPrefWidth(300);
 
         ComboBox<Integer> maxPlayersBox = new ComboBox<>();
@@ -50,16 +50,16 @@ public class CreateRoomScreen {
         maxPlayersBox.setPrefWidth(300);
 
         ToggleGroup visibilityGroup = new ToggleGroup();
-        RadioButton publicRadio = new RadioButton("Public Room (visible in browser)");
+        RadioButton publicRadio = new RadioButton("ห้องสาธารณะ (แสดงในรายการห้อง)");
         publicRadio.setToggleGroup(visibilityGroup);
         publicRadio.setSelected(true);
         publicRadio.setStyle("-fx-text-fill: #F1F5F9;");
-        RadioButton privateRadio = new RadioButton("Private Room (Room ID required)");
+        RadioButton privateRadio = new RadioButton("ห้องส่วนตัว (ต้องใช้ Room ID)");
         privateRadio.setToggleGroup(visibilityGroup);
         privateRadio.setStyle("-fx-text-fill: #F1F5F9;");
         VBox visibilityBox = new VBox(6, publicRadio, privateRadio);
 
-        CheckBox hostEmbeddedCheck = new CheckBox("Host TCP Server on this PC (LAN IP: " + NetworkConfig.getLocalLanAddress() + ")");
+        CheckBox hostEmbeddedCheck = new CheckBox("เปิดเซิร์ฟเวอร์ TCP บนเครื่องนี้เลย (LAN IP: " + NetworkConfig.getLocalLanAddress() + ")");
         hostEmbeddedCheck.setSelected(true);
 
         TextField serverHostField = new TextField(NetworkConfig.DEFAULT_HOST);
@@ -68,28 +68,28 @@ public class CreateRoomScreen {
 
         hostEmbeddedCheck.selectedProperty().addListener((obs, o, selected) -> serverHostField.setDisable(selected));
 
-        form.add(fieldLabel("Player Name:"), 0, 0);
+        form.add(fieldLabel("ชื่อผู้เล่น:"), 0, 0);
         form.add(playerNameField, 1, 0);
-        form.add(fieldLabel("Room Name:"), 0, 1);
+        form.add(fieldLabel("ชื่อห้อง:"), 0, 1);
         form.add(roomNameField, 1, 1);
-        form.add(fieldLabel("Max Players (2–4):"), 0, 2);
+        form.add(fieldLabel("จำนวนผู้เล่นสูงสุด (2–4):"), 0, 2);
         form.add(maxPlayersBox, 1, 2);
-        form.add(fieldLabel("Room Visibility:"), 0, 3);
+        form.add(fieldLabel("ประเภทห้อง:"), 0, 3);
         form.add(visibilityBox, 1, 3);
-        form.add(fieldLabel("Server Mode:"), 0, 4);
+        form.add(fieldLabel("โหมดเซิร์ฟเวอร์:"), 0, 4);
         form.add(hostEmbeddedCheck, 1, 4);
         form.add(fieldLabel("Server Host IP:"), 0, 5);
         form.add(serverHostField, 1, 5);
-        form.add(fieldLabel("TCP Port:"), 0, 6);
+        form.add(fieldLabel("พอร์ต TCP:"), 0, 6);
         form.add(serverPortField, 1, 6);
 
-        Button createBtn = new Button("CREATE ROOM & OPEN LOBBY");
+        Button createBtn = new Button("สร้างห้องและเข้าสู่ Lobby");
         createBtn.getStyleClass().add("btn-gold");
         createBtn.setPrefWidth(280);
         createBtn.setPrefHeight(46);
         SceneManager.addHoverAnimation(createBtn);
 
-        Button backBtn = new Button("←  BACK");
+        Button backBtn = new Button("←  ย้อนกลับ");
         backBtn.getStyleClass().add("btn-primary");
         backBtn.setPrefWidth(140);
         backBtn.setPrefHeight(46);

@@ -84,7 +84,7 @@ public class GameManager {
         winnerName = null;
         rankings.clear();
         phase = GameState.Phase.CARD_SELECTION;
-        log("Card Selection started! Choose 5 unique cards from 25.");
+        log("เริ่มช่วงเลือกการ์ด! เลือกการ์ดไม่ซ้ำกัน 5 ใบจากทั้งหมด 25 ใบ");
 
         // Auto-select balanced starting cards for any bots
         for (Player p : players) {
@@ -126,7 +126,7 @@ public class GameManager {
         }
         player.setHand(cardManager.resolveSelection(cardIds));
         player.setCardsConfirmed(true);
-        log(player.getName() + " locked in 5 cards!");
+        log(player.getName() + " ยืนยันชุดการ์ดครบ 5 ใบแล้ว!");
         checkAllCardsConfirmed();
         return null;
     }
@@ -136,7 +136,7 @@ public class GameManager {
             phase = GameState.Phase.PLAYING;
             turnManager.reset();
             Player first = turnManager.getCurrentPlayer(players);
-            log("All players ready! Match begins — " + (first != null ? first.getName() : "") + "'s turn!");
+            log("ทุกคนพร้อมแล้ว! เริ่มเกม — ตาของ " + (first != null ? first.getName() : "") + "!");
         }
     }
 
@@ -167,20 +167,20 @@ public class GameManager {
         if (player.isCursed() && !player.isRolledThisTurn()) {
             int lost = player.deductCoins(1);
             if (lost > 0) {
-                log("Curse drained 1 coin from " + player.getName() + "!");
+                log("คำสาปดูดเหรียญ 1 เหรียญจาก " + player.getName() + "!");
             }
         }
 
         // Step 2: Check Frozen / Sticky status
         if (player.getFrozenTurns() > 0) {
             player.setFrozenTurns(player.getFrozenTurns() - 1);
-            log(player.getName() + " is FROZEN and skips this turn!");
+            log(player.getName() + " ถูกแช่แข็ง! ข้ามเทิร์นนี้");
             advanceTurnAndCheckEvents();
             return null;
         }
         if (player.getSkipTurns() > 0) {
             player.setSkipTurns(player.getSkipTurns() - 1);
-            log(player.getName() + " is STUCK in a Sticky Trap and skips this turn!");
+            log(player.getName() + " ติดกับดักเหนียว! ข้ามเทิร์นนี้");
             advanceTurnAndCheckEvents();
             return null;
         }
@@ -204,14 +204,14 @@ public class GameManager {
 
         // Part 10: If roll exceeds 100, stay at current tile
         if (targetPos > Constants.FINISH_TILE) {
-            log(player.getName() + (isReroll ? " rerolled " : " rolled ") + roll + " (exceeds 100 — stays on tile " + startPos + ").");
+            log(player.getName() + (isReroll ? " ทอยใหม่ได้ " : " ทอยได้ ") + roll + " (เกิน 100 — หยุดอยู่ที่ช่อง " + startPos + ")");
         } else {
             player.setPosition(targetPos);
             StringBuilder summary = new StringBuilder();
             summary.append(player.getName())
-                    .append(isReroll ? " rerolled " : " rolled ")
+                    .append(isReroll ? " ทอยใหม่ได้ " : " ทอยได้ ")
                     .append(roll)
-                    .append(" -> tile ").append(targetPos);
+                    .append(" -> ช่อง ").append(targetPos);
 
             // Resolve landing effects (tiles, snakes, ladders, traps)
             String effects = resolveLandingEffects(player, 0);
@@ -228,7 +228,7 @@ public class GameManager {
         if (!player.isHasRerollCharge()) {
             advanceTurnAndCheckEvents();
         } else {
-            log(player.getName() + " may click REROLL DICE or END TURN!");
+            log(player.getName() + " สามารถกด 'ทอยลูกเต๋าใหม่' หรือ 'จบเทิร์น' ได้!");
         }
         return null;
     }
@@ -287,7 +287,7 @@ public class GameManager {
             actor.incrementCardsUsed();
             lastSoundCue = "CARD";
             // Broadcast vague message so enemies don't know WHICH tile was trapped!
-            log(actor.getName() + " secretly placed a trap on the board!");
+            log(actor.getName() + " แอบวางกับดักลับลงบนกระดานแล้ว!");
             return null;
         }
 
@@ -331,7 +331,7 @@ public class GameManager {
         }
         Card bought = cardShop.purchaseCard(player, cardId);
         lastSoundCue = "COIN";
-        log(player.getName() + " purchased '" + bought.getName() + "' for " + bought.getPrice() + " coins!");
+        log(player.getName() + " ซื้อการ์ด '" + bought.getName() + "' ราคา " + bought.getPrice() + " เหรียญ!");
         return null;
     }
 
@@ -369,7 +369,7 @@ public class GameManager {
             player.setPosition(snake.getTailTile());
             player.incrementSnakesHit();
             lastSoundCue = "SNAKE";
-            sb.append(" | Bitten by Snake! Slid ").append(snake.getHeadTile()).append(" -> ").append(snake.getTailTile());
+            sb.append(" | โดนงูกัด! ไหลจากช่อง ").append(snake.getHeadTile()).append(" -> ").append(snake.getTailTile());
             sb.append(resolveLandingEffects(player, depth + 1));
             return sb.toString();
         }
@@ -380,7 +380,7 @@ public class GameManager {
             player.setPosition(ladder.getTopTile());
             player.incrementLaddersClimbed();
             lastSoundCue = "LADDER";
-            sb.append(" | Climbed Ladder! ").append(ladder.getBottomTile()).append(" -> ").append(ladder.getTopTile());
+            sb.append(" | ปีนบันได! ช่อง ").append(ladder.getBottomTile()).append(" -> ").append(ladder.getTopTile());
             sb.append(resolveLandingEffects(player, depth + 1));
             return sb.toString();
         }
@@ -392,22 +392,22 @@ public class GameManager {
                 case COIN -> {
                     int reward = applyCoinReward(player, Math.max(2, tile.getCoinValue()));
                     lastSoundCue = "COIN";
-                    sb.append(" | Found +").append(reward).append(" coins!");
+                    sb.append(" | เก็บได้ +").append(reward).append(" เหรียญ!");
                 }
                 case BONUS -> {
                     int reward = applyCoinReward(player, Math.max(3, tile.getCoinValue()));
                     lastSoundCue = "COIN";
-                    sb.append(" | Bonus Tile! +").append(reward).append(" coins!");
+                    sb.append(" | ช่องโบนัส! +").append(reward).append(" เหรียญ!");
                 }
                 case TRAP -> {
                     if (player.isHasProtection()) {
                         player.setHasProtection(false);
-                        sb.append(" | Hazard tile blocked by Protection!");
+                        sb.append(" | เกราะป้องกันช่วยกันช่องอันตรายไว้ได้!");
                     } else {
                         int next = Math.max(Constants.START_TILE, player.getPosition() - 2);
                         player.setPosition(next);
                         lastSoundCue = "TRAP";
-                        sb.append(" | Hazard Tile! Knocked back 2 tiles to ").append(next);
+                        sb.append(" | ช่องกับดักธรรมชาติ! ถอยหลัง 2 ช่องไปที่ ").append(next);
                     }
                 }
                 case SPECIAL -> {
@@ -415,14 +415,14 @@ public class GameManager {
                     if (roll == 0) {
                         int reward = applyCoinReward(player, 2);
                         lastSoundCue = "COIN";
-                        sb.append(" | Special Shrine! +").append(reward).append(" coins!");
+                        sb.append(" | ช่องพิเศษ! รับ +").append(reward).append(" เหรียญ!");
                     } else if (roll == 1) {
                         player.setHasProtection(true);
-                        sb.append(" | Special Shrine! Granted Protection Shield!");
+                        sb.append(" | ช่องพิเศษ! ได้รับเกราะป้องกันกับดัก!");
                     } else {
                         int boost = Math.min(Constants.FINISH_TILE, player.getPosition() + 2);
                         player.setPosition(boost);
-                        sb.append(" | Special Wind! Dashed +2 tiles to ").append(boost);
+                        sb.append(" | สายลมพิเศษ! พุ่งไปข้างหน้า +2 ช่องถึง ").append(boost);
                     }
                 }
                 default -> {}
@@ -445,7 +445,7 @@ public class GameManager {
             winnerName = player.getName();
             rankings = victoryManager.computeRankings(players);
             lastSoundCue = "VICTORY";
-            log("VICTORY! " + player.getName() + " reached tile 100 and won the match!");
+            log("ชัยชนะ! " + player.getName() + " เดินถึงช่อง 100 และเป็นผู้ชนะ!");
             return true;
         }
         return false;
@@ -461,7 +461,7 @@ public class GameManager {
             // Part 8: Refresh Card Shop every 3 rounds
             if (round % Constants.SHOP_REFRESH_INTERVAL_ROUNDS == 0) {
                 cardShop.refreshStock();
-                log("Card Shop restocked with 6 fresh cards!");
+                log("ร้านค้าการ์ดสุ่มเปลี่ยนสินค้าชุดใหม่ 6 ใบแล้ว!");
             }
 
             // Part 13: Trigger Random Event every 3 rounds
@@ -469,7 +469,7 @@ public class GameManager {
                 RandomEventManager.EventOutcome outcome = randomEventManager.triggerRandomEvent(this);
                 lastEventTitle = outcome.title();
                 lastEventDescription = outcome.description();
-                log("RANDOM EVENT [" + outcome.title() + "]: " + outcome.description());
+                log("เหตุการณ์สุ่ม [" + outcome.title() + "]: " + outcome.description());
             }
         }
     }

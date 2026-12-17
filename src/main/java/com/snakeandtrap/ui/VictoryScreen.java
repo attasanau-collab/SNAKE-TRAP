@@ -26,8 +26,8 @@ public class VictoryScreen {
     private final StackPane root;
     private final Label winnerBanner = new Label();
     private final VBox rankingsBox = new VBox(10);
-    private final Button playAgainBtn = new Button("🔄  PLAY AGAIN");
-    private final Button lobbyBtn = new Button("🏰  BACK TO LOBBY");
+    private final Button playAgainBtn = new Button("🔄  เล่นอีกครั้ง");
+    private final Button lobbyBtn = new Button("🏰  กลับห้อง Lobby");
     private final Label hostHintLabel = new Label();
 
     public VictoryScreen(GameState state) {
@@ -39,12 +39,12 @@ public class VictoryScreen {
         card.setMaxWidth(820);
         card.getStyleClass().add("panel-card");
 
-        Label trophy = new Label("🏆  VICTORY!  🏆");
+        Label trophy = new Label("🏆  ผู้ชนะการแข่งขัน!  🏆");
         trophy.getStyleClass().add("title-gold");
 
         winnerBanner.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #42A66C;");
 
-        Label tableTitle = new Label("FINAL RANKINGS & MATCH STATISTICS");
+        Label tableTitle = new Label("สรุปอันดับและสถิติการเล่น");
         tableTitle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
 
         playAgainBtn.getStyleClass().add("btn-gold");
@@ -65,7 +65,7 @@ public class VictoryScreen {
             ConnectionManager.getInstance().returnToLobby();
         });
 
-        Button mainMenuBtn = new Button("🏠  MAIN MENU");
+        Button mainMenuBtn = new Button("🏠  กลับหน้าหลัก");
         mainMenuBtn.getStyleClass().add("btn-primary");
         mainMenuBtn.setPrefWidth(190);
         mainMenuBtn.setPrefHeight(46);
@@ -90,7 +90,7 @@ public class VictoryScreen {
 
     public void updateGameState(GameState state) {
         if (state == null) return;
-        winnerBanner.setText(state.getWinnerName() + " reached Tile 100 and conquered SNAKE & TRAP!");
+        winnerBanner.setText(state.getWinnerName() + " เดินถึงช่อง 100 และคว้าชัยชนะเกม SNAKE & TRAP!");
 
         rankingsBox.getChildren().clear();
         List<Player> list = (state.getRankings() != null && !state.getRankings().isEmpty())
@@ -108,8 +108,8 @@ public class VictoryScreen {
         playAgainBtn.setDisable(!isHost);
         lobbyBtn.setDisable(!isHost);
         hostHintLabel.setText(isHost
-                ? "As Room Host, you can start a rematch or return everyone to the Lobby."
-                : "Waiting for Room Host to select Play Again or Back to Lobby...");
+                ? "คุณคือหัวหน้าห้อง สามารถกดเริ่มเกมใหม่หรือกลับไปหน้า Lobby ได้"
+                : "รอหัวหน้าห้องกดเลือก เล่นอีกครั้ง หรือ กลับห้อง Lobby...");
     }
 
     private HBox buildRankRow(int rank, Player p) {
@@ -142,7 +142,7 @@ public class VictoryScreen {
         HBox.setHgrow(sp, Priority.ALWAYS);
 
         Label statsLbl = new Label(String.format(
-                "Tile %d/100   |   🪙 %d Coins   |   🃏 %d Cards   |   💥 %d Traps   |   🪜 %d / 🐍 %d",
+                "ช่อง %d/100   |   🪙 %d เหรียญ   |   🃏 ใช้ %d การ์ด   |   💥 วาง %d กับดัก   |   🪜 %d / 🐍 %d",
                 p.getPosition(), p.getCoins(), p.getCardsUsed(), p.getTrapsPlaced(), p.getLaddersClimbed(), p.getSnakesHit()
         ));
         statsLbl.setStyle("-fx-font-size: 13px; -fx-text-fill: #E2E8F0; -fx-font-weight: bold;");

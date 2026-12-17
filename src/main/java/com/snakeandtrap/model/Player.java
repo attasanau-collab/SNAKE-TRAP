@@ -144,14 +144,14 @@ public class Player implements Serializable {
 
     public String getStatusSummary() {
         List<String> tags = new ArrayList<>();
-        if (frozenTurns > 0) tags.add("FROZEN");
-        if (skipTurns > 0) tags.add("STUCK");
-        if (cursed) tags.add("CURSED");
-        if (hasProtection) tags.add("SHIELD");
-        if (hasGoldenShield) tags.add("GOLD SHIELD");
-        if (hasRerollCharge) tags.add("REROLL");
-        if (!connected) tags.add("OFFLINE");
-        return tags.isEmpty() ? "Normal" : String.join(" | ", tags);
+        if (frozenTurns > 0) tags.add("แช่แข็ง");
+        if (skipTurns > 0) tags.add("ติดกับดัก");
+        if (cursed) tags.add("ต้องคำสาป");
+        if (hasProtection) tags.add("โล่กันกับดัก");
+        if (hasGoldenShield) tags.add("โล่ทอง");
+        if (hasRerollCharge) tags.add("ทอยใหม่ได้");
+        if (!connected) tags.add("ออฟไลน์");
+        return tags.isEmpty() ? "ปกติ" : String.join(" | ", tags);
     }
 
     public void resetForNewGame() {

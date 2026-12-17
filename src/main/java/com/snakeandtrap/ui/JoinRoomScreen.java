@@ -32,7 +32,7 @@ public class JoinRoomScreen {
         card.setMaxWidth(720);
         card.getStyleClass().add("panel-card");
 
-        Label header = new Label("🚪  JOIN MULTIPLAYER ROOM");
+        Label header = new Label("🚪  เข้าร่วมห้องเล่นหลายคน");
         header.getStyleClass().add("section-header");
 
         // Server connection inputs
@@ -45,32 +45,32 @@ public class JoinRoomScreen {
         playerNameField.setPrefWidth(220);
 
         TextField serverIpField = new TextField(NetworkConfig.DEFAULT_HOST);
-        serverIpField.setPromptText("Host LAN IP (e.g. 192.168.1.10)");
+        serverIpField.setPromptText("IP เครื่อง Host (เช่น 192.168.1.10)");
         serverIpField.setPrefWidth(220);
 
         TextField portField = new TextField(String.valueOf(NetworkConfig.DEFAULT_PORT));
         portField.setPrefWidth(110);
 
         TextField roomIdField = new TextField();
-        roomIdField.setPromptText("6-Char Room ID (e.g. AB12CD)");
+        roomIdField.setPromptText("รหัสห้อง 6 หลัก (เช่น AB12CD)");
         roomIdField.setPrefWidth(220);
 
-        grid.add(lbl("Player Name:"), 0, 0);
+        grid.add(lbl("ชื่อผู้เล่น:"), 0, 0);
         grid.add(playerNameField, 1, 0);
-        grid.add(lbl("Room ID:"), 2, 0);
+        grid.add(lbl("รหัสห้อง (Room ID):"), 2, 0);
         grid.add(roomIdField, 3, 0);
 
         grid.add(lbl("Server IP:"), 0, 1);
         grid.add(serverIpField, 1, 1);
-        grid.add(lbl("TCP Port:"), 2, 1);
+        grid.add(lbl("พอร์ต TCP:"), 2, 1);
         grid.add(portField, 3, 1);
 
-        Button joinByIdBtn = new Button("JOIN BY ROOM ID");
+        Button joinByIdBtn = new Button("เข้าร่วมด้วย Room ID");
         joinByIdBtn.getStyleClass().add("btn-gold");
         joinByIdBtn.setPrefWidth(220);
         SceneManager.addHoverAnimation(joinByIdBtn);
 
-        Button refreshBtn = new Button("↻  BROWSE PUBLIC ROOMS");
+        Button refreshBtn = new Button("↻  ค้นหาห้องสาธารณะ");
         refreshBtn.getStyleClass().add("btn-emerald");
         refreshBtn.setPrefWidth(230);
         SceneManager.addHoverAnimation(refreshBtn);
@@ -79,17 +79,17 @@ public class JoinRoomScreen {
         topActions.setAlignment(Pos.CENTER);
 
         // Public Room Browser
-        Label listTitle = new Label("Available Public Rooms on Server:");
+        Label listTitle = new Label("รายการห้องสาธารณะบนเซิร์ฟเวอร์:");
         listTitle.setStyle("-fx-font-weight: bold; -fx-text-fill: #F5C542;");
         publicRoomsList.setPrefHeight(180);
-        publicRoomsList.setPlaceholder(new Label("Click 'Browse Public Rooms' to fetch live rooms from the Server IP above."));
+        publicRoomsList.setPlaceholder(new Label("กดปุ่ม 'ค้นหาห้องสาธารณะ' เพื่อดูรายการห้องจาก Server IP ด้านบน"));
 
-        Button joinSelectedBtn = new Button("JOIN SELECTED PUBLIC ROOM");
+        Button joinSelectedBtn = new Button("เข้าร่วมห้องที่เลือก");
         joinSelectedBtn.getStyleClass().add("btn-orange");
         joinSelectedBtn.setPrefWidth(250);
         SceneManager.addHoverAnimation(joinSelectedBtn);
 
-        Button backBtn = new Button("←  BACK");
+        Button backBtn = new Button("←  ย้อนกลับ");
         backBtn.getStyleClass().add("btn-primary");
         backBtn.setPrefWidth(150);
         SceneManager.addHoverAnimation(backBtn);

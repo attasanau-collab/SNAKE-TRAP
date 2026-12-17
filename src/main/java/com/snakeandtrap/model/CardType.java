@@ -6,9 +6,9 @@ import com.snakeandtrap.util.Constants;
  * The three card categories in SNAKE & TRAP.
  */
 public enum CardType {
-    TRAP("Trap Card", Constants.TRAP_CARD_PRICE, "#D94B4B", "#F28C28"),
-    LUCK("Luck Card", Constants.LUCK_CARD_PRICE, "#42A66C", "#F5C542"),
-    SPECIAL("Special Card", Constants.SPECIAL_CARD_PRICE, "#7C4DFF", "#3B82F6");
+    TRAP("การ์ดกับดัก", Constants.TRAP_CARD_PRICE, "#D94B4B", "#F28C28"),
+    LUCK("การ์ดโชค", Constants.LUCK_CARD_PRICE, "#42A66C", "#F5C542"),
+    SPECIAL("การ์ดพิเศษ", Constants.SPECIAL_CARD_PRICE, "#7C4DFF", "#3B82F6");
 
     private final String displayName;
     private final int defaultPrice;

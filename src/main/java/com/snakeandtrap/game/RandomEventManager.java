@@ -14,14 +14,14 @@ import java.util.Random;
 public class RandomEventManager {
 
     public enum EventType {
-        SNAKE_MIGRATION("Snake Migration"),
-        LADDER_SHIFT("Ladder Shift"),
-        COIN_RAIN("Coin Rain"),
-        TREASURE_HUNT("Treasure Hunt"),
-        TRAP_STORM("Trap Storm"),
-        LUCKY_DAY("Lucky Day"),
-        BAD_LUCK("Bad Luck"),
-        DOUBLE_REWARD("Double Reward");
+        SNAKE_MIGRATION("งูย้ายถิ่น (Snake Migration)"),
+        LADDER_SHIFT("บันไดเคลื่อนย้าย (Ladder Shift)"),
+        COIN_RAIN("ฝนเหรียญทอง (Coin Rain)"),
+        TREASURE_HUNT("ล่าขุมทรัพย์ (Treasure Hunt)"),
+        TRAP_STORM("พายุกับดัก (Trap Storm)"),
+        LUCKY_DAY("วันมหาโชค (Lucky Day)"),
+        BAD_LUCK("โชคร้ายมาเยือน (Bad Luck)"),
+        DOUBLE_REWARD("รางวัลคูณสอง (Double Reward)");
 
         private final String displayName;
 
@@ -58,24 +58,24 @@ public class RandomEventManager {
             case SNAKE_MIGRATION -> {
                 game.getBoard().rerollSnakes();
                 yield new EventOutcome(type, type.getDisplayName(),
-                        "All snakes slithered to brand-new tiles across the board!");
+                        "งูทุกตัวเลื้อยย้ายไปตำแหน่งใหม่ทั่วทั้งกระดาน!");
             }
             case LADDER_SHIFT -> {
                 game.getBoard().rerollLadders();
                 yield new EventOutcome(type, type.getDisplayName(),
-                        "Mystic winds relocated every ladder on the board!");
+                        "สายลมลึกลับเคลื่อนย้ายบันไดทุกอันไปยังตำแหน่งใหม่!");
             }
             case COIN_RAIN -> {
                 for (Player p : players) {
                     p.addCoins(2);
                 }
                 yield new EventOutcome(type, type.getDisplayName(),
-                        "Gold showers from the sky! Every player received +2 coins.");
+                        "เหรียญทองโปรยปรายลงมา! ผู้เล่นทุกคนได้รับ +2 เหรียญ");
             }
             case TREASURE_HUNT -> {
                 List<Integer> spawned = game.getBoard().spawnTreasureTiles(4);
                 yield new EventOutcome(type, type.getDisplayName(),
-                        "Hidden treasures surfaced on tiles " + spawned + " (+4 coins each)!");
+                        "พบขุมทรัพย์โบนัสผุดขึ้นที่ช่อง " + spawned + " (+4 เหรียญต่อช่อง)!");
             }
             case TRAP_STORM -> {
                 List<Card> trapCards = game.getCardManager().getCardsByType(CardType.TRAP);
@@ -88,7 +88,7 @@ public class RandomEventManager {
                     }
                 }
                 yield new EventOutcome(type, type.getDisplayName(),
-                        "A Trap Storm scattered " + placed + " dangerous traps across the board!");
+                        "พายุกับดักโปรยกับดักปริศนา " + placed + " จุดลงบนกระดาน!");
             }
             case LUCKY_DAY -> {
                 for (Player p : players) {
@@ -96,21 +96,21 @@ public class RandomEventManager {
                     p.setHasProtection(true);
                 }
                 yield new EventOutcome(type, type.getDisplayName(),
-                        "Lucky Day! Every player gained +2 coins and a Protection Shield!");
+                        "วันมหาโชค! ผู้เล่นทุกคนได้รับ +2 เหรียญ พร้อมโล่ป้องกันกับดัก!");
             }
             case BAD_LUCK -> {
                 if (!players.isEmpty()) {
                     Player unlucky = players.get(random.nextInt(players.size()));
                     int lost = unlucky.deductCoins(2);
                     yield new EventOutcome(type, type.getDisplayName(),
-                            "Bad Luck struck " + unlucky.getName() + "! Lost " + lost + " coins.");
+                            "โชคร้ายตกใส่ " + unlucky.getName() + "! เสียเหรียญไป " + lost + " เหรียญ");
                 }
-                yield new EventOutcome(type, type.getDisplayName(), "A chill wind blew past.");
+                yield new EventOutcome(type, type.getDisplayName(), "ลมหนาวพัดผ่านกระดาน");
             }
             case DOUBLE_REWARD -> {
                 game.setDoubleRewardActive(true);
                 yield new EventOutcome(type, type.getDisplayName(),
-                        "Double Reward active! All coin rewards are doubled for this round!");
+                        "รางวัลคูณสองทำงาน! เหรียญทั้งหมดที่เก็บได้ในรอบนี้จะเพิ่มเป็น 2 เท่า!");
             }
         };
     }

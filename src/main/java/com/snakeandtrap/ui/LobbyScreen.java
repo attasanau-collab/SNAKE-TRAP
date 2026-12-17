@@ -36,10 +36,10 @@ public class LobbyScreen {
     private final VBox playerListContainer = new VBox(10);
     private final Map<String, Button> colorButtons = new HashMap<>();
 
-    private final Button readyBtn = new Button("✓  READY");
-    private final Button startBtn = new Button("▶  START GAME");
-    private final Button addBotBtn = new Button("+ ADD BOT");
-    private final Button removeBotBtn = new Button("- REMOVE BOT");
+    private final Button readyBtn = new Button("✓  พร้อม");
+    private final Button startBtn = new Button("▶  เริ่มเกม");
+    private final Button addBotBtn = new Button("+ เพิ่มบอท");
+    private final Button removeBotBtn = new Button("- ลบบอท");
 
     private Room currentRoom;
 
@@ -60,14 +60,14 @@ public class LobbyScreen {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         roomIdBadge.getStyleClass().add("room-id-badge");
-        Button copyIdBtn = new Button("📋 Copy ID");
+        Button copyIdBtn = new Button("📋 คัดลอก ID");
         copyIdBtn.getStyleClass().add("btn-primary");
         copyIdBtn.setOnAction(e -> {
             if (currentRoom != null) {
                 ClipboardContent cc = new ClipboardContent();
                 cc.putString(currentRoom.getRoomId());
                 Clipboard.getSystemClipboard().setContent(cc);
-                SceneManager.getInstance().showToast("Copied Room ID: " + currentRoom.getRoomId(), false);
+                SceneManager.getInstance().showToast("คัดลอกรหัสห้องแล้ว: " + currentRoom.getRoomId(), false);
             }
         });
 
@@ -84,14 +84,14 @@ public class LobbyScreen {
         metaBar.getChildren().addAll(hostInfoLabel, metaSpacer, playerCountLabel);
 
         // Player Roster List
-        Label playersHeader = new Label("Players in Lobby");
+        Label playersHeader = new Label("รายชื่อผู้เล่นในห้อง");
         playersHeader.setStyle("-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #F5C542;");
         playerListContainer.setMinHeight(230);
 
         // Unique Color Picker (Red, Blue, Green, Yellow)
         HBox colorBar = new HBox(12);
         colorBar.setAlignment(Pos.CENTER_LEFT);
-        Label colorLbl = new Label("Choose Your Token Color:");
+        Label colorLbl = new Label("เลือกสีตัวละครของคุณ:");
         colorLbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #CBD5E1; -fx-font-size: 14px;");
         colorBar.getChildren().add(colorLbl);
 
@@ -144,7 +144,7 @@ public class LobbyScreen {
             ConnectionManager.getInstance().removeBot();
         });
 
-        Button leaveBtn = new Button("←  LEAVE ROOM");
+        Button leaveBtn = new Button("←  ออกจากห้อง");
         leaveBtn.getStyleClass().add("btn-danger");
         leaveBtn.setPrefWidth(155);
         leaveBtn.setPrefHeight(44);
@@ -177,12 +177,12 @@ public class LobbyScreen {
         roomNameLabel.setText("🏰  " + room.getRoomName());
         roomIdBadge.setText("ID: " + room.getRoomId());
 
-        String visibility = room.isPublicRoom() ? "Public" : "Private";
+        String visibility = room.isPublicRoom() ? "ห้องสาธารณะ" : "ห้องส่วนตัว";
         String networkHint = cm.isHostingEmbeddedServer()
                 ? "Host LAN IP: " + NetworkConfig.getLocalLanAddress() + ":" + cm.getHostedPort()
-                : "Connected to: " + cm.getLastHost() + ":" + cm.getLastPort();
-        hostInfoLabel.setText(visibility + " Room  •  " + networkHint);
-        playerCountLabel.setText("Players: " + room.getCurrentPlayerCount() + " / " + room.getMaxPlayers());
+                : "เชื่อมต่อที่: " + cm.getLastHost() + ":" + cm.getLastPort();
+        hostInfoLabel.setText(visibility + "  •  " + networkHint);
+        playerCountLabel.setText("ผู้เล่น: " + room.getCurrentPlayerCount() + " / " + room.getMaxPlayers() + " คน");
 
         // Rebuild Player Rows
         playerListContainer.getChildren().clear();
@@ -207,7 +207,7 @@ public class LobbyScreen {
 
         // Update Ready & Host Controls
         if (me != null) {
-            readyBtn.setText(me.isReady() ? "✖  CANCEL READY" : "✓  READY");
+            readyBtn.setText(me.isReady() ? "✖  ยกเลิกพร้อม" : "✓  พร้อม");
         }
         boolean isHost = myId != null && room.isHost(myId);
         startBtn.setVisible(isHost);
@@ -238,18 +238,18 @@ public class LobbyScreen {
         token.setStroke(Color.WHITE);
         token.setStrokeWidth(2);
 
-        String roleTag = rp.isHost() ? " 👑 HOST" : (rp.isBot() ? " 🤖 BOT" : "");
-        String selfTag = isMe ? " (YOU)" : "";
+        String roleTag = rp.isHost() ? " 👑 หัวหน้าห้อง" : (rp.isBot() ? " 🤖 บอท" : "");
+        String selfTag = isMe ? " (คุณ)" : "";
         Label nameLbl = new Label(rp.getName() + selfTag + roleTag);
         nameLbl.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #F8FAFC;");
 
-        Label colorLbl = new Label("Color: " + rp.getColor());
+        Label colorLbl = new Label("สี: " + rp.getColor());
         colorLbl.setStyle("-fx-font-size: 13px; -fx-text-fill: " + Constants.getPlayerHexColor(rp.getColor()) + "; -fx-font-weight: bold;");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Label readyLbl = new Label(rp.isReady() ? "✓ READY" : "… NOT READY");
+        Label readyLbl = new Label(rp.isReady() ? "✓ พร้อมแล้ว" : "… ยังไม่พร้อม");
         readyLbl.setStyle(rp.isReady()
                 ? "-fx-background-color: #254A3C; -fx-text-fill: #42A66C; -fx-font-weight: bold; -fx-padding: 5 12; -fx-background-radius: 14;"
                 : "-fx-background-color: #1E293B; -fx-text-fill: #94A3B8; -fx-font-weight: bold; -fx-padding: 5 12; -fx-background-radius: 14;");

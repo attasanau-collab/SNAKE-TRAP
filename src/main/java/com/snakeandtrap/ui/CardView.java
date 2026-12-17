@@ -14,135 +14,123 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
 /**
- * Illustrated Fantasy Trading Card UI component.
- * Renders a visual card (ornate frame, cost coin gem, bespoke vector illustration for all 25 cards,
- * category banner) with a clean description caption box directly underneath the card.
+ * Tall Portrait Fantasy Trading Card component.
+ * Every card is rendered as a true vertical playing card:
+ *   [ Header Ribbon: Name + Coin Cost ]
+ *   [ Center Artwork Frame (bespoke art for all 25 cards) ]
+ *   [ Category Emblem Strip ]
+ *   [ Description Box directly below the card image ]
  */
 public class CardView extends VBox {
 
     public enum Size {
-        NORMAL(178, 176, 152, 92),   // Card Selection & Card Shop
-        COMPACT(230, 118, 86, 68),   // Player Hand in GameScreen (horizontal card visual + description below)
-        PREVIEW(236, 210, 206, 120); // Large Inspector Preview
+        // True tall vertical trading-card proportions (~2:3 portrait ratio)
+        PORTRAIT(184, 286, 158, 114, 12.5, 11.5),      // Card Selection & Card Shop
+        HAND_PORTRAIT(132, 208, 110, 78, 11.0, 10.2),  // Right-side tall cards in GameScreen
+        PREVIEW(228, 336, 198, 142, 14.0, 12.5);       // Large Inspector Preview
 
         final double width;
-        final double cardHeight;
+        final double height;
         final double artWidth;
         final double artHeight;
+        final double titleFont;
+        final double descFont;
 
-        Size(double width, double cardHeight, double artWidth, double artHeight) {
+        Size(double width, double height, double artWidth, double artHeight, double titleFont, double descFont) {
             this.width = width;
-            this.cardHeight = cardHeight;
+            this.height = height;
             this.artWidth = artWidth;
             this.artHeight = artHeight;
+            this.titleFont = titleFont;
+            this.descFont = descFont;
         }
     }
 
     private final Card card;
-    private final VBox cardFrame;
     private final Label statusBadge;
     private boolean selected;
 
-    public CardView(Card card, Size size, boolean showDescriptionBelow) {
+    public CardView(Card card, Size size, boolean showDescriptionInside) {
         this.card = card;
         setSpacing(6);
         setAlignment(Pos.TOP_CENTER);
-        setPrefWidth(size.width);
-        setMaxWidth(size.width);
+        setPrefSize(size.width, size.height);
+        setMinSize(size.width, size.height);
+        setMaxSize(size.width, size.height);
+        getStyleClass().addAll(getCardStyleClass(card.getType()), "trading-card-portrait");
 
-        // ===== 1. THE VISUAL TRADING CARD =====
-        cardFrame = new VBox(5);
-        cardFrame.setAlignment(Pos.TOP_CENTER);
-        cardFrame.setPrefWidth(size.width);
-        cardFrame.getStyleClass().add(getCardStyleClass(card.getType()));
-        cardFrame.getStyleClass().add("trading-card-frame");
-
-        // Top Header Ribbon: Card Name + Cost Gem
-        HBox topRibbon = new HBox(6);
+        // ===== 1. TOP RIBBON: CARD NAME + COST COIN =====
+        HBox topRibbon = new HBox(5);
         topRibbon.setAlignment(Pos.CENTER_LEFT);
-        topRibbon.setPadding(new Insets(2, 4, 2, 4));
-        topRibbon.setStyle("-fx-background-color: rgba(10, 16, 29, 0.72); -fx-background-radius: 7;");
+        topRibbon.setPadding(new Insets(3, 6, 3, 6));
+        topRibbon.setStyle("-fx-background-color: rgba(10, 16, 29, 0.78); -fx-background-radius: 7;");
 
         Label nameLbl = new Label(card.getName());
-        nameLbl.setStyle("-fx-font-size: " + (size == Size.COMPACT ? "12.5px" : "13px")
-                + "; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;");
-        nameLbl.setMaxWidth(Double.MAX_VALUE);
+        nameLbl.setStyle("-fx-font-size: " + size.titleFont + "px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;");
+        nameLbl.setWrapText(true);
+        nameLbl.setMaxHeight(size == Size.HAND_PORTRAIT ? 30 : 34);
         HBox.setHgrow(nameLbl, Priority.ALWAYS);
 
         Label costGem = new Label("🪙" + card.getPrice());
+        costGem.setMinWidth(Region.USE_PREF_SIZE);
         costGem.setStyle("-fx-background-color: linear-gradient(to bottom, #F7D15C, #C98A14); "
-                + "-fx-text-fill: #101827; -fx-font-size: 11px; -fx-font-weight: bold; "
-                + "-fx-padding: 1 6 1 6; -fx-background-radius: 10;");
+                + "-fx-text-fill: #101827; -fx-font-size: " + (size == Size.HAND_PORTRAIT ? "10px" : "11px")
+                + "; -fx-font-weight: bold; -fx-padding: 1 5 1 5; -fx-background-radius: 9;");
 
         topRibbon.getChildren().addAll(nameLbl, costGem);
 
-        // Artwork Canvas Window
+        // ===== 2. CENTER ARTWORK WINDOW =====
         Canvas artCanvas = new Canvas(size.artWidth, size.artHeight);
         drawCardArtwork(artCanvas, card);
 
         StackPane artFrame = new StackPane(artCanvas);
-        artFrame.setStyle("-fx-background-color: #09101E; -fx-border-color: rgba(245, 197, 66, 0.7); "
-                + "-fx-border-width: 1.5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 2;");
+        artFrame.setStyle("-fx-background-color: #09101E; -fx-border-color: rgba(245, 197, 66, 0.8); "
+                + "-fx-border-width: 1.8; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 2;");
         artFrame.setMaxSize(size.artWidth + 6, size.artHeight + 6);
 
-        // Bottom Type Ribbon inside card
-        HBox bottomRibbon = new HBox(6);
-        bottomRibbon.setAlignment(Pos.CENTER);
-        bottomRibbon.setPadding(new Insets(2, 6, 2, 6));
-        bottomRibbon.setStyle("-fx-background-color: " + getRibbonColor(card.getType()) + "; -fx-background-radius: 7;");
+        // ===== 3. CATEGORY RIBBON =====
+        HBox midRibbon = new HBox(4);
+        midRibbon.setAlignment(Pos.CENTER_LEFT);
+        midRibbon.setPadding(new Insets(2, 6, 2, 6));
+        midRibbon.setStyle("-fx-background-color: " + getRibbonColor(card.getType()) + "; -fx-background-radius: 6;");
 
-        Label typeLbl = new Label(card.getType().getDisplayName().toUpperCase());
-        typeLbl.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #FFF8DC; -fx-letter-spacing: 0.6px;");
+        Label typeLbl = new Label(card.getType().getDisplayName());
+        typeLbl.setStyle("-fx-font-size: " + (size == Size.HAND_PORTRAIT ? "9.5px" : "10.5px")
+                + "; -fx-font-weight: bold; -fx-text-fill: #FFF8DC;");
 
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
 
         statusBadge = new Label("#" + card.getId());
-        statusBadge.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
-        bottomRibbon.getChildren().addAll(typeLbl, sp, statusBadge);
+        statusBadge.setStyle("-fx-font-size: " + (size == Size.HAND_PORTRAIT ? "9.5px" : "10.5px")
+                + "; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
+        midRibbon.getChildren().addAll(typeLbl, sp, statusBadge);
 
-        if (size == Size.COMPACT) {
-            // Sleek compact card layout for right-side hand panel
-            HBox compactBody = new HBox(8);
-            compactBody.setAlignment(Pos.CENTER_LEFT);
-            VBox metaCol = new VBox(4);
-            metaCol.setAlignment(Pos.CENTER_LEFT);
-            HBox.setHgrow(metaCol, Priority.ALWAYS);
-            Label cType = new Label(card.getType().getDisplayName());
-            cType.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
-            Label cAction = new Label(card.getType() == CardType.TRAP ? "📍 Place on board" : "✨ Instant cast");
-            cAction.setStyle("-fx-font-size: 10.5px; -fx-text-fill: #CBD5E1;");
-            metaCol.getChildren().addAll(cType, cAction, statusBadge);
-            compactBody.getChildren().addAll(artFrame, metaCol);
-            cardFrame.getChildren().addAll(topRibbon, compactBody);
-        } else {
-            cardFrame.getChildren().addAll(topRibbon, artFrame, bottomRibbon);
-        }
+        getChildren().addAll(topRibbon, artFrame, midRibbon);
 
-        getChildren().add(cardFrame);
-
-        // ===== 2. DESCRIPTION CAPTION BOX DIRECTLY UNDERNEATH THE CARD =====
-        if (showDescriptionBelow) {
-            VBox descBox = new VBox(2);
-            descBox.setPrefWidth(size.width);
-            descBox.getStyleClass().add("card-caption-below");
+        // ===== 4. DESCRIPTION PANEL DIRECTLY BELOW THE CARD IMAGE =====
+        if (showDescriptionInside) {
+            VBox descPanel = new VBox();
+            descPanel.setAlignment(Pos.TOP_LEFT);
+            descPanel.setPadding(new Insets(5, 7, 5, 7));
+            descPanel.getStyleClass().add("card-desc-box");
+            VBox.setVgrow(descPanel, Priority.ALWAYS);
 
             Label descLbl = new Label(card.getDescription());
             descLbl.setWrapText(true);
-            descLbl.setStyle("-fx-font-size: " + (size == Size.COMPACT ? "11px" : "11.5px")
-                    + "; -fx-text-fill: #E2E8F0; -fx-line-spacing: 1.5;");
-            descBox.getChildren().add(descLbl);
-            getChildren().add(descBox);
+            descLbl.setStyle("-fx-font-size: " + size.descFont + "px; -fx-text-fill: #F1F5F9; -fx-line-spacing: 1.4;");
+            descPanel.getChildren().add(descLbl);
+            getChildren().add(descPanel);
         }
     }
 
     public void setSelected(boolean selected, String badgeText) {
         this.selected = selected;
-        cardFrame.getStyleClass().remove("game-card-selected");
+        getStyleClass().remove("game-card-selected");
         if (selected) {
-            cardFrame.getStyleClass().add("game-card-selected");
-            statusBadge.setText(badgeText != null ? badgeText : "✓ PICKED");
-            statusBadge.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: #FFF3B0;");
+            getStyleClass().add("game-card-selected");
+            statusBadge.setText(badgeText != null ? badgeText : "✓ เลือกแล้ว");
+            statusBadge.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #FFF3B0;");
         } else {
             statusBadge.setText("#" + card.getId());
             statusBadge.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
@@ -167,14 +155,14 @@ public class CardView extends VBox {
 
     private String getRibbonColor(CardType type) {
         return switch (type) {
-            case TRAP -> "rgba(153, 27, 27, 0.88)";
-            case LUCK -> "rgba(22, 101, 52, 0.88)";
-            case SPECIAL -> "rgba(76, 29, 149, 0.88)";
+            case TRAP -> "rgba(153, 27, 27, 0.90)";
+            case LUCK -> "rgba(22, 101, 52, 0.90)";
+            case SPECIAL -> "rgba(76, 29, 149, 0.90)";
         };
     }
 
     /**
-     * Draws custom fantasy card artwork for every single one of the 25 cards!
+     * Draws bespoke vector fantasy card artwork for every single one of the 25 cards.
      */
     public static void drawCardArtwork(Canvas canvas, Card card) {
         GraphicsContext gc = canvas.getGraphicsContext2D();
@@ -184,7 +172,6 @@ public class CardView extends VBox {
         double cy = h / 2.0;
         double s = Math.min(w, h);
 
-        // 1. Atmospheric Fantasy Background by Card Category
         Paint bg = switch (card.getType()) {
             case TRAP -> new RadialGradient(0, 0, cx, cy * 0.85, s * 0.85, false, CycleMethod.NO_CYCLE,
                     new Stop(0, Color.web("#9A3412")), new Stop(0.55, Color.web("#450A0A")), new Stop(1, Color.web("#18080D")));
@@ -196,16 +183,13 @@ public class CardView extends VBox {
         gc.setFill(bg);
         gc.fillRoundRect(0, 0, w, h, 6, 6);
 
-        // Subtle magic ring & stars
-        gc.setStroke(Color.web("#F5C542", 0.22));
-        gc.setLineWidth(1.2);
+        gc.setStroke(Color.web("#F5C542", 0.25));
+        gc.setLineWidth(1.3);
         gc.strokeOval(cx - s * 0.42, cy - s * 0.42, s * 0.84, s * 0.84);
 
-        // 2. Bespoke Vector Illustration for all 25 Abilities
         gc.save();
         switch (card.getAbilityKey()) {
             case "PITFALL" -> {
-                // Dark jagged pitfall chasm with warning spikes
                 gc.setFill(Color.web("#78350F"));
                 gc.fillRect(0, cy + s * 0.08, w, h);
                 gc.setFill(Color.web("#090D16"));
@@ -213,11 +197,9 @@ public class CardView extends VBox {
                 gc.setStroke(Color.web("#F28C28"));
                 gc.setLineWidth(2.2);
                 gc.strokeOval(cx - s * 0.44, cy - s * 0.05, s * 0.88, s * 0.42);
-                // Falling arrow
                 drawDownArrow(gc, cx, cy - s * 0.12, s * 0.28, Color.web("#F5C542"));
             }
             case "BOMB" -> {
-                // Iron sphere bomb + glowing spark fuse
                 double r = s * 0.28;
                 gc.setFill(Color.web("#1E293B"));
                 gc.fillOval(cx - r, cy - r * 0.7, r * 2, r * 2);
@@ -226,18 +208,15 @@ public class CardView extends VBox {
                 gc.strokeOval(cx - r, cy - r * 0.7, r * 2, r * 2);
                 gc.setFill(Color.web("#475569"));
                 gc.fillOval(cx - r * 0.55, cy - r * 0.35, r * 0.45, r * 0.45);
-                // Fuse
                 gc.setStroke(Color.web("#D4A373"));
                 gc.setLineWidth(2.5);
                 gc.beginPath();
                 gc.moveTo(cx + r * 0.1, cy - r * 0.7);
                 gc.quadraticCurveTo(cx + r * 0.6, cy - r * 1.35, cx + r * 0.95, cy - r * 0.95);
                 gc.stroke();
-                // Spark star
                 drawStar(gc, cx + r * 0.95, cy - r * 0.95, s * 0.14, Color.web("#F5C542"), Color.web("#EF4444"));
             }
             case "STICKY_TRAP" -> {
-                // Cobweb + amber goo puddle
                 gc.setStroke(Color.web("#E2E8F0", 0.75));
                 gc.setLineWidth(1.5);
                 for (int i = 0; i < 8; i++) {
@@ -250,7 +229,6 @@ public class CardView extends VBox {
                 gc.fillOval(cx - s * 0.22, cy - s * 0.15, s * 0.44, s * 0.30);
             }
             case "ICE_TRAP" -> {
-                // Crystalline glowing snowflake
                 gc.setStroke(Color.web("#7DD3FC"));
                 gc.setLineWidth(2.8);
                 for (int i = 0; i < 6; i++) {
@@ -267,14 +245,12 @@ public class CardView extends VBox {
                 gc.fillOval(cx - s * 0.08, cy - s * 0.08, s * 0.16, s * 0.16);
             }
             case "STORM" -> {
-                // Swirling cyclone funnel + lightning bolt
                 gc.setStroke(Color.web("#93C5FD"));
                 gc.setLineWidth(3);
                 gc.strokeOval(cx - s * 0.38, cy - s * 0.32, s * 0.76, s * 0.18);
                 gc.strokeOval(cx - s * 0.28, cy - s * 0.10, s * 0.56, s * 0.16);
                 gc.strokeOval(cx - s * 0.18, cy + s * 0.10, s * 0.36, s * 0.14);
                 gc.strokeOval(cx - s * 0.08, cy + s * 0.26, s * 0.16, s * 0.10);
-                // Lightning
                 gc.setStroke(Color.web("#F5C542"));
                 gc.setLineWidth(2.8);
                 gc.strokePolyline(
@@ -282,18 +258,15 @@ public class CardView extends VBox {
                         new double[]{cy - s * 0.35, cy - s * 0.05, cy - s * 0.02, cy + s * 0.32}, 4);
             }
             case "SWAP_POSITION" -> {
-                // Twin portals + bidirectional arrows
                 gc.setFill(Color.web("#3B82F6", 0.55));
                 gc.fillOval(cx - s * 0.44, cy - s * 0.20, s * 0.32, s * 0.40);
                 gc.setStroke(Color.web("#93C5FD"));
                 gc.setLineWidth(2.2);
                 gc.strokeOval(cx - s * 0.44, cy - s * 0.20, s * 0.32, s * 0.40);
-
                 gc.setFill(Color.web("#F28C28", 0.55));
                 gc.fillOval(cx + s * 0.12, cy - s * 0.20, s * 0.32, s * 0.40);
                 gc.setStroke(Color.web("#FDE047"));
                 gc.strokeOval(cx + s * 0.12, cy - s * 0.20, s * 0.32, s * 0.40);
-
                 gc.setStroke(Color.web("#FFFFFF"));
                 gc.setLineWidth(2.5);
                 gc.strokeLine(cx - s * 0.18, cy - s * 0.08, cx + s * 0.18, cy - s * 0.08);
@@ -302,7 +275,6 @@ public class CardView extends VBox {
                 gc.strokeLine(cx - s * 0.10, cy + s * 0.15, cx - s * 0.18, cy + s * 0.08);
             }
             case "COIN_THEFT" -> {
-                // Gold bag + spilled coins
                 gc.setFill(Color.web("#92400E"));
                 gc.fillOval(cx - s * 0.26, cy - s * 0.12, s * 0.52, s * 0.46);
                 gc.setStroke(Color.web("#F5C542"));
@@ -314,7 +286,6 @@ public class CardView extends VBox {
             }
             case "GIANT_SNAKE" -> drawCardSnake(gc, cx, cy, s, Color.web("#EF4444"), Color.web("#F5C542"));
             case "SLIPPERY_GROUND" -> {
-                // Glossy cyan water spill + skid lines
                 gc.setFill(Color.web("#0284C7", 0.78));
                 gc.fillOval(cx - s * 0.44, cy - s * 0.12, s * 0.88, s * 0.42);
                 gc.setStroke(Color.web("#BAE6FD"));
@@ -325,7 +296,6 @@ public class CardView extends VBox {
                 gc.fillOval(cx + s * 0.12, cy - s * 0.32, s * 0.12, s * 0.18);
             }
             case "CURSE" -> {
-                // Dark purple hex skull emblem
                 gc.setFill(Color.web("#581C87", 0.7));
                 gc.fillOval(cx - s * 0.34, cy - s * 0.34, s * 0.68, s * 0.68);
                 gc.setFill(Color.web("#E2E8F0"));
@@ -335,8 +305,6 @@ public class CardView extends VBox {
                 gc.fillOval(cx - s * 0.12, cy - s * 0.10, s * 0.09, s * 0.09);
                 gc.fillOval(cx + s * 0.03, cy - s * 0.10, s * 0.09, s * 0.09);
             }
-
-            // ===== LUCK CARDS =====
             case "LUCKY_COIN" -> {
                 drawCoin(gc, cx - s * 0.20, cy + s * 0.06, s * 0.19);
                 drawCoin(gc, cx + s * 0.20, cy + s * 0.06, s * 0.19);
@@ -344,7 +312,6 @@ public class CardView extends VBox {
                 drawStar(gc, cx + s * 0.30, cy - s * 0.26, s * 0.11, Color.web("#FFFBEB"), Color.web("#F5C542"));
             }
             case "GOLDEN_BONUS" -> {
-                // Royal golden crown + gems
                 gc.setFill(Color.web("#F5C542"));
                 gc.fillPolygon(
                         new double[]{cx - s * 0.34, cx - s * 0.38, cx - s * 0.14, cx, cx + s * 0.14, cx + s * 0.38, cx + s * 0.34},
@@ -358,7 +325,6 @@ public class CardView extends VBox {
                 gc.fillOval(cx - s * 0.06, cy + s * 0.04, s * 0.12, s * 0.12);
             }
             case "JUMP_FORWARD" -> {
-                // Glowing triple forward dash chevrons
                 gc.setStroke(Color.web("#F5C542"));
                 gc.setLineWidth(4);
                 for (int i = -1; i <= 1; i++) {
@@ -375,7 +341,6 @@ public class CardView extends VBox {
                 drawMiniDie(gc, cx + s * 0.20, cy - s * 0.08, s * 0.34, 5);
             }
             case "TELEPORT" -> {
-                // Radiant arcane vortex rings
                 gc.setStroke(Color.web("#C084FC"));
                 gc.setLineWidth(2.6);
                 gc.strokeOval(cx - s * 0.36, cy - s * 0.36, s * 0.72, s * 0.72);
@@ -384,7 +349,6 @@ public class CardView extends VBox {
                 drawStar(gc, cx, cy, s * 0.20, Color.web("#FFFFFF"), Color.web("#A855F7"));
             }
             case "RECOVERY" -> {
-                // Emerald Elixir Bottle + Glowing Cross
                 gc.setFill(Color.web("#22C55E"));
                 gc.fillOval(cx - s * 0.24, cy - s * 0.08, s * 0.48, s * 0.44);
                 gc.fillRect(cx - s * 0.09, cy - s * 0.28, s * 0.18, s * 0.22);
@@ -396,7 +360,6 @@ public class CardView extends VBox {
                 gc.fillRect(cx - s * 0.11, cy + s * 0.10, s * 0.22, s * 0.08);
             }
             case "LUCKY_DICE" -> {
-                // Clover + Gold Die
                 gc.setFill(Color.web("#4ADE80", 0.7));
                 double cr = s * 0.18;
                 gc.fillOval(cx - cr * 1.4, cy - cr * 1.2, cr * 1.4, cr * 1.4);
@@ -406,16 +369,12 @@ public class CardView extends VBox {
                 drawMiniDie(gc, cx, cy, s * 0.36, 6);
             }
             case "CURSE_REMOVAL" -> {
-                // Radiant sunburst dispelling darkness
                 drawStar(gc, cx, cy, s * 0.34, Color.web("#FFFBEB"), Color.web("#F5C542"));
                 gc.setStroke(Color.web("#4ADE80"));
                 gc.setLineWidth(2.4);
                 gc.strokeOval(cx - s * 0.36, cy - s * 0.36, s * 0.72, s * 0.72);
             }
-
-            // ===== SPECIAL CARDS =====
             case "DOUBLE_TRAP" -> {
-                // Twin trap emblems + x2 gold badge
                 gc.setStroke(Color.web("#F28C28"));
                 gc.setLineWidth(3);
                 gc.strokeOval(cx - s * 0.38, cy - s * 0.20, s * 0.36, s * 0.36);
@@ -426,7 +385,6 @@ public class CardView extends VBox {
                 gc.fillText("×2", cx, cy + s * 0.12);
             }
             case "STEAL_LUCK" -> {
-                // Arcane vortex pulling gold coins
                 gc.setStroke(Color.web("#C084FC"));
                 gc.setLineWidth(2.5);
                 gc.strokeArc(cx - s * 0.35, cy - s * 0.30, s * 0.70, s * 0.60, 20, 260, javafx.scene.shape.ArcType.OPEN);
@@ -435,7 +393,6 @@ public class CardView extends VBox {
                 drawStar(gc, cx + s * 0.24, cy - s * 0.20, s * 0.11, Color.WHITE, Color.web("#A855F7"));
             }
             case "TIME_REWIND" -> {
-                // Ornate Golden Hourglass
                 gc.setFill(Color.web("#38BDF8", 0.75));
                 gc.fillPolygon(new double[]{cx - s * 0.22, cx + s * 0.22, cx},
                         new double[]{cy - s * 0.28, cy - s * 0.28, cy}, 3);
@@ -451,7 +408,6 @@ public class CardView extends VBox {
                         new double[]{cy + s * 0.28, cy + s * 0.28, cy}, 3);
             }
             case "GOLDEN_LADDER" -> {
-                // Shining Golden Ladder ascending
                 gc.setStroke(Color.web("#F5C542"));
                 gc.setLineWidth(4.0);
                 gc.strokeLine(cx - s * 0.22, cy + s * 0.35, cx - s * 0.04, cy - s * 0.35);

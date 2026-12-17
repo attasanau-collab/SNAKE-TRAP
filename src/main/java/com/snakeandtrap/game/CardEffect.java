@@ -23,12 +23,12 @@ public class CardEffect {
             case "LUCKY_COIN" -> {
                 int gain = game.applyCoinReward(actor, 3);
                 game.setLastSoundCue("COIN");
-                yield actor.getName() + " played Lucky Coin and gained +" + gain + " coins!";
+                yield actor.getName() + " ใช้การ์ด เหรียญนำโชค รับเพิ่ม +" + gain + " เหรียญ!";
             }
             case "GOLDEN_BONUS" -> {
                 int gain = game.applyCoinReward(actor, 5);
                 game.setLastSoundCue("COIN");
-                yield actor.getName() + " played Golden Bonus and received +" + gain + " coins!";
+                yield actor.getName() + " ใช้การ์ด โบนัสทองคำ รับเพิ่ม +" + gain + " เหรียญ!";
             }
             case "JUMP_FORWARD" -> {
                 actor.setPreviousPosition(actor.getPosition());
@@ -36,22 +36,22 @@ public class CardEffect {
                 actor.setPosition(dest);
                 game.setLastSoundCue("CARD");
                 String extra = game.resolveLandingEffects(actor, 0);
-                yield actor.getName() + " played Jump Forward to tile " + actor.getPosition() + "!" + extra;
+                yield actor.getName() + " ใช้การ์ด กระโดดไปข้างหน้า พุ่งไปยังช่อง " + actor.getPosition() + "!" + extra;
             }
             case "PROTECTION" -> {
                 actor.setHasProtection(true);
                 game.setLastSoundCue("CARD");
-                yield actor.getName() + " activated Protection (next trap will be blocked)!";
+                yield actor.getName() + " เปิดใช้ เกราะป้องกัน (ป้องกันกับดักได้ 1 ครั้ง)!";
             }
             case "GOLDEN_SHIELD" -> {
                 actor.setHasGoldenShield(true);
                 game.setLastSoundCue("CARD");
-                yield actor.getName() + " raised Golden Shield (coins protected from theft)!";
+                yield actor.getName() + " เปิดใช้ โล่ทองคำ (ป้องกันการถูกขโมยเหรียญ)!";
             }
             case "DICE_REROLL" -> {
                 actor.setHasRerollCharge(true);
                 game.setLastSoundCue("CARD");
-                yield actor.getName() + " played Dice Reroll (extra dice roll unlocked this turn)!";
+                yield actor.getName() + " ใช้การ์ด ทอยลูกเต๋าใหม่ (ปลดล็อกสิทธิ์ทอยเพิ่มในเทิร์นนี้)!";
             }
             case "TELEPORT" -> {
                 actor.setPreviousPosition(actor.getPosition());
@@ -60,27 +60,27 @@ public class CardEffect {
                 actor.setPosition(dest);
                 game.setLastSoundCue("CARD");
                 String extra = game.resolveLandingEffects(actor, 0);
-                yield actor.getName() + " cast Teleport (+" + jump + ") to tile " + actor.getPosition() + "!" + extra;
+                yield actor.getName() + " ใช้การ์ด วาร์ปไปข้างหน้า (+" + jump + ") ไปยังช่อง " + actor.getPosition() + "!" + extra;
             }
             case "RECOVERY" -> {
                 actor.clearNegativeStatuses();
                 game.setLastSoundCue("CARD");
-                yield actor.getName() + " drank Recovery elixir and cleansed all negative statuses!";
+                yield actor.getName() + " ใช้การ์ด ฟื้นฟูสถานะ ล้างสถานะผิดปกติทั้งหมดแล้ว!";
             }
             case "LUCKY_DICE" -> {
                 int bonusRoll = game.getDice().roll();
                 int gain = game.applyCoinReward(actor, bonusRoll);
                 game.setLastSoundCue("COIN");
-                yield actor.getName() + " rolled Lucky Dice (" + bonusRoll + ") and gained +" + gain + " coins!";
+                yield actor.getName() + " ทอย ลูกเต๋านำโชค ได้ " + bonusRoll + " แต้ม รับ +" + gain + " เหรียญ!";
             }
             case "CURSE_REMOVAL" -> {
                 game.setLastSoundCue("CARD");
                 if (actor.isCursed()) {
                     actor.setCursed(false);
-                    yield actor.getName() + " used Curse Removal and lifted the Curse!";
+                    yield actor.getName() + " ใช้การ์ด ล้างคำสาป ลบคำสาปสำเร็จ!";
                 } else {
                     int gain = game.applyCoinReward(actor, 1);
-                    yield actor.getName() + " used Curse Removal (no curse active, blessed with +" + gain + " coin)!";
+                    yield actor.getName() + " ใช้การ์ด ล้างคำสาป (ไม่มีคำสาป ได้รับพร +" + gain + " เหรียญ)!";
                 }
             }
 
@@ -92,22 +92,22 @@ public class CardEffect {
                 if (actor.getHand().size() < Constants.MAX_HAND_SIZE && !actor.hasCardInHand(1)) {
                     Card pitfall = game.getCardManager().getCardById(1);
                     actor.addCardToHand(pitfall);
-                    bonusMsg = " and received a bonus Pitfall trap card!";
+                    bonusMsg = " และได้รับการ์ดหลุมพรางเพิ่มฟรี!";
                 }
-                yield actor.getName() + " used Double Trap! Max active traps increased to " + actor.getMaxTrapLimit() + bonusMsg;
+                yield actor.getName() + " ใช้การ์ด กับดักคู่! วางกับดักสูงสุดเพิ่มเป็น " + actor.getMaxTrapLimit() + " จุด" + bonusMsg;
             }
             case "STEAL_LUCK" -> {
                 if (target == null || target.getPlayerId().equals(actor.getPlayerId())) {
-                    throw new IllegalArgumentException("Steal Luck requires choosing another player.");
+                    throw new IllegalArgumentException("กรุณาเลือกผู้เล่นเป้าหมายสำหรับการ์ดขโมยโชค");
                 }
                 game.setLastSoundCue("CARD");
                 if (target.isHasGoldenShield()) {
                     target.setHasGoldenShield(false);
-                    yield actor.getName() + " cast Steal Luck on " + target.getName() + ", but Golden Shield blocked it!";
+                    yield actor.getName() + " ใช้ ขโมยโชค ใส่ " + target.getName() + " แต่ถูกโล่ทองคำป้องกันไว้ได้!";
                 }
                 int stolen = target.deductCoins(3);
                 actor.addCoins(stolen);
-                yield actor.getName() + " cast Steal Luck and stole " + stolen + " coins from " + target.getName() + "!";
+                yield actor.getName() + " ใช้ ขโมยโชค ขโมย " + stolen + " เหรียญจาก " + target.getName() + "!";
             }
             case "TIME_REWIND" -> {
                 int oldPos = actor.getPosition();
@@ -115,25 +115,25 @@ public class CardEffect {
                 actor.setPosition(targetPos);
                 actor.setPreviousPosition(oldPos);
                 game.setLastSoundCue("CARD");
-                yield actor.getName() + " triggered Time Rewind from tile " + oldPos + " back to tile " + targetPos + "!";
+                yield actor.getName() + " ใช้ ย้อนเวลา จากช่อง " + oldPos + " กลับไปยังช่อง " + targetPos + "!";
             }
             case "GOLDEN_LADDER" -> {
                 Ladder ladder = game.getBoard().addRandomLadder(true);
                 game.setLastSoundCue("LADDER");
                 if (ladder != null) {
-                    yield actor.getName() + " conjured a Golden Ladder (" + ladder.getBottomTile() + " -> " + ladder.getTopTile() + ")!";
+                    yield actor.getName() + " สร้าง บันไดทอง ใหม่บนกระดาน (ช่อง " + ladder.getBottomTile() + " -> " + ladder.getTopTile() + ")!";
                 }
-                yield actor.getName() + " played Golden Ladder, but the board had no room for another ladder.";
+                yield actor.getName() + " ใช้ บันไดทอง แต่ไม่มีช่องว่างสำหรับสร้างบันไดเพิ่ม";
             }
             case "SNAKE_CALL" -> {
                 Snake snake = game.getBoard().addRandomSnake(true);
                 game.setLastSoundCue("SNAKE");
                 if (snake != null) {
-                    yield actor.getName() + " played Snake Call! A new Snake appeared (" + snake.getHeadTile() + " -> " + snake.getTailTile() + ")!";
+                    yield actor.getName() + " ใช้ เรียกงู! งูตัวใหม่โผล่ขึ้นบนกระดาน (ช่อง " + snake.getHeadTile() + " -> " + snake.getTailTile() + ")!";
                 }
-                yield actor.getName() + " played Snake Call, but the board had no room for another snake.";
+                yield actor.getName() + " ใช้ เรียกงู แต่ไม่มีช่องว่างสำหรับสร้างงูเพิ่ม";
             }
-            default -> throw new IllegalArgumentException("Unknown card ability: " + card.getAbilityKey());
+            default -> throw new IllegalArgumentException("ไม่รู้จักความสามารถการ์ด: " + card.getAbilityKey());
         };
     }
 
@@ -144,7 +144,7 @@ public class CardEffect {
         if (victim.isHasProtection()) {
             victim.setHasProtection(false);
             game.setLastSoundCue("CARD");
-            return victim.getName() + " stepped on " + trap.getCardName() + " (tile " + trap.getTileNumber() + "), but Protection Shield negated it!";
+            return victim.getName() + " เหยียบ " + trap.getCardName() + " (ช่อง " + trap.getTileNumber() + ") แต่เกราะป้องกันช่วยกันไว้ได้!";
         }
 
         victim.incrementTrapsTriggered();
@@ -154,25 +154,25 @@ public class CardEffect {
             case "PITFALL" -> {
                 int next = Math.max(Constants.START_TILE, victim.getPosition() - 3);
                 victim.setPosition(next);
-                yield victim.getName() + " fell into a Pitfall! Moved back 3 tiles to tile " + next + ".";
+                yield victim.getName() + " ตกหลุมพราง! ถอยหลัง 3 ช่องไปยังช่อง " + next;
             }
             case "BOMB" -> {
                 int next = Math.max(Constants.START_TILE, victim.getPosition() - 5);
                 victim.setPosition(next);
-                yield victim.getName() + " triggered a Bomb! Blasted back 5 tiles to tile " + next + ".";
+                yield victim.getName() + " เหยียบกับดักระเบิด! กระเด็นถอยหลัง 5 ช่องไปยังช่อง " + next;
             }
             case "STICKY_TRAP" -> {
                 victim.setSkipTurns(victim.getSkipTurns() + 1);
-                yield victim.getName() + " stepped on a Sticky Trap! Must skip 1 turn.";
+                yield victim.getName() + " ติดกับดักเหนียว! หยุดเดิน 1 เทิร์น";
             }
             case "ICE_TRAP" -> {
                 victim.setFrozenTurns(victim.getFrozenTurns() + 1);
-                yield victim.getName() + " triggered an Ice Trap! Frozen for 1 turn.";
+                yield victim.getName() + " เหยียบกับดักน้ำแข็ง! ถูกแช่แข็ง 1 เทิร์น";
             }
             case "STORM" -> {
                 int next = Math.max(Constants.START_TILE, victim.getPosition() - 4);
                 victim.setPosition(next);
-                yield victim.getName() + " was caught in a Storm trap! Pushed back 4 tiles to tile " + next + ".";
+                yield victim.getName() + " โดนพายุหมุนพัด! ถอยหลัง 4 ช่องไปยังช่อง " + next;
             }
             case "SWAP_POSITION" -> {
                 if (owner != null && !owner.getPlayerId().equals(victim.getPlayerId())) {
@@ -180,47 +180,47 @@ public class CardEffect {
                     int ownerPos = owner.getPosition();
                     victim.setPosition(ownerPos);
                     owner.setPosition(victimPos);
-                    yield victim.getName() + " stepped on Swap Position! Swapped tiles with " + owner.getName() + " (" + victimPos + " <-> " + ownerPos + ").";
+                    yield victim.getName() + " เหยียบกับดักสลับตำแหน่ง! สลับช่องกับ " + owner.getName() + " (" + victimPos + " <-> " + ownerPos + ")";
                 } else {
                     int next = Math.max(Constants.START_TILE, victim.getPosition() - 2);
                     victim.setPosition(next);
-                    yield victim.getName() + " hit a Swap rune and slipped back to tile " + next + ".";
+                    yield victim.getName() + " เหยียบรูนสลับและถอยไปยังช่อง " + next;
                 }
             }
             case "COIN_THEFT" -> {
                 if (victim.isHasGoldenShield()) {
                     victim.setHasGoldenShield(false);
-                    yield victim.getName() + " stepped on Coin Theft, but Golden Shield protected their coins!";
+                    yield victim.getName() + " เหยียบกับดักขโมยเหรียญ แต่โล่ทองคำช่วยป้องกันไว้ได้!";
                 }
                 int stolen = victim.deductCoins(3);
                 if (owner != null) {
                     owner.addCoins(stolen);
-                    yield victim.getName() + " hit Coin Theft! " + owner.getName() + " stole " + stolen + " coins!";
+                    yield victim.getName() + " โดนกับดักขโมยเหรียญ! " + owner.getName() + " ขโมยไป " + stolen + " เหรียญ!";
                 }
-                yield victim.getName() + " hit a Storm Coin Theft trap and lost " + stolen + " coins!";
+                yield victim.getName() + " โดนกับดักพายุขโมยเหรียญ เสียไป " + stolen + " เหรียญ!";
             }
             case "GIANT_SNAKE" -> {
                 int next = Math.max(Constants.START_TILE, victim.getPosition() - 6);
                 victim.setPosition(next);
                 victim.incrementSnakesHit();
                 game.setLastSoundCue("SNAKE");
-                yield victim.getName() + " was ambushed by a Giant Snake! Dragged back 6 tiles to tile " + next + ".";
+                yield victim.getName() + " ถูกงูยักษ์ดักกัด! ลากถอยหลัง 6 ช่องไปยังช่อง " + next;
             }
             case "SLIPPERY_GROUND" -> {
                 int back = game.getDice().nextIntRange(2, 4);
                 int next = Math.max(Constants.START_TILE, victim.getPosition() - back);
                 victim.setPosition(next);
-                yield victim.getName() + " slipped on Slippery Ground! Slid back " + back + " tiles to tile " + next + ".";
+                yield victim.getName() + " ลื่นบนพื้นลื่น! ไถลถอยหลัง " + back + " ช่องไปยังช่อง " + next;
             }
             case "CURSE" -> {
                 int lost = victim.deductCoins(3);
                 victim.setCursed(true);
-                yield victim.getName() + " triggered a Curse! Lost " + lost + " coins and became Cursed!";
+                yield victim.getName() + " เหยียบกับดักคำสาป! เสีย " + lost + " เหรียญและติดคำสาป!";
             }
             default -> {
                 int next = Math.max(Constants.START_TILE, victim.getPosition() - 2);
                 victim.setPosition(next);
-                yield victim.getName() + " triggered a Trap and moved back to tile " + next + ".";
+                yield victim.getName() + " เหยียบกับดัก ถอยไปยังช่อง " + next;
             }
         };
     }

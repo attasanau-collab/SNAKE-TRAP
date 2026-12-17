@@ -13,7 +13,8 @@ public final class GameSettings {
     private double animationSpeed = 1.0; // 0.6 = slow, 1.0 = normal, 1.8 = fast
     private int screenWidth = Constants.DEFAULT_WIDTH;
     private int screenHeight = Constants.DEFAULT_HEIGHT;
-    private String playerName = "Adventurer";
+    private String playerName = "นักผจญภัย";
+    private String language = "TH";
 
     private GameSettings() {}
 
@@ -73,6 +74,16 @@ public final class GameSettings {
     public void setPlayerName(String playerName) {
         if (playerName != null && !playerName.isBlank()) {
             this.playerName = playerName.trim();
+        }
+    }
+
+    public String getLanguage() {
+        return language;
+    }
+
+    public void setLanguage(String language) {
+        if (language != null && !language.isBlank()) {
+            this.language = language;
         }
     }
 }

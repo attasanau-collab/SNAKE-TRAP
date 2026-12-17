@@ -12,7 +12,7 @@
 
 .root {
     -fx-background-color: linear-gradient(to bottom right, #0B1220, #101827 55%, #122624);
-    -fx-font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+    -fx-font-family: "Leelawadee UI", "Tahoma", "Segoe UI", sans-serif;
     -fx-text-fill: #F1F5F9;
 }
 
@@ -21,7 +21,7 @@
 }
 
 .title-gold {
-    -fx-font-family: "Georgia", "Segoe UI", serif;
+    -fx-font-family: "Leelawadee UI", "Georgia", "Segoe UI", sans-serif;
     -fx-font-size: 46px;
     -fx-font-weight: bold;
     -fx-text-fill: linear-gradient(to bottom, #FFF3B0, #F5C542 55%, #D9921E);
@@ -35,8 +35,8 @@
 }
 
 .section-header {
-    -fx-font-family: "Georgia", "Segoe UI", serif;
-    -fx-font-size: 24px;
+    -fx-font-family: "Leelawadee UI", "Georgia", "Segoe UI", sans-serif;
+    -fx-font-size: 23px;
     -fx-font-weight: bold;
     -fx-text-fill: #F5C542;
 }
@@ -241,19 +241,18 @@
     -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.9), 18, 0.45, 0, 0) !important;
 }
 
-.trading-card-frame {
+.trading-card-portrait {
     -fx-padding: 8;
-    -fx-background-radius: 13;
-    -fx-border-radius: 13;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
 }
 
-.card-caption-below {
-    -fx-background-color: rgba(13, 21, 38, 0.92);
-    -fx-background-radius: 9;
-    -fx-border-color: rgba(245, 197, 66, 0.28);
+.card-desc-box {
+    -fx-background-color: rgba(10, 16, 29, 0.86);
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(245, 197, 66, 0.30);
     -fx-border-width: 1;
-    -fx-border-radius: 9;
-    -fx-padding: 6 8 6 8;
+    -fx-border-radius: 8;
 }
 
 /* Badges & Turn Banners */

@@ -256,15 +256,15 @@ public class BoardCanvas extends Canvas {
         switch (tile.getType()) {
             case START -> {
                 gc.setFill(Color.web("#42A66C"));
-                gc.setFont(Font.font("Segoe UI", FontWeight.BOLD, ts * 0.21));
-                gc.fillText("START", cx, cy);
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, ts * 0.22));
+                gc.fillText("เริ่ม", cx, cy);
             }
             case FINISH -> {
                 gc.setFill(Color.web("#F5C542"));
-                gc.setFont(Font.font("Segoe UI", FontWeight.BOLD, ts * 0.34));
-                gc.fillText("★", cx, cy - ts * 0.08);
-                gc.setFont(Font.font("Segoe UI", FontWeight.BOLD, ts * 0.16));
-                gc.fillText("GOAL", cx, cy + ts * 0.22);
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, ts * 0.34));
+                gc.fillText("★", cx, cy - ts * 0.10);
+                gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, ts * 0.17));
+                gc.fillText("เส้นชัย", cx, cy + ts * 0.22);
             }
             case COIN -> {
                 gc.setFill(Color.web("#F5C542"));
@@ -425,10 +425,10 @@ public class BoardCanvas extends Canvas {
         gc.strokeOval(c[0] - r, c[1] - r, r * 2, r * 2);
 
         gc.setFill(Color.web("#FFF1D6"));
-        gc.setFont(Font.font("Segoe UI", FontWeight.BOLD, ts * 0.17));
+        gc.setFont(Font.font("Leelawadee UI", FontWeight.BOLD, ts * 0.16));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.setTextBaseline(VPos.CENTER);
-        gc.fillText("TRAP", c[0], c[1]);
+        gc.fillText("กับดัก", c[0], c[1]);
     }
 
     private void drawPlacementHighlight(GraphicsContext gc, int tileNum, double ts) {

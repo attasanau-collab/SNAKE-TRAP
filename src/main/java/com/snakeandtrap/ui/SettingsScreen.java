@@ -28,7 +28,7 @@ public class SettingsScreen {
         card.setMaxWidth(620);
         card.getStyleClass().add("panel-card");
 
-        Label header = new Label("⚙  GAME SETTINGS");
+        Label header = new Label("⚙  ตั้งค่าเกม");
         header.getStyleClass().add("section-header");
 
         GridPane grid = new GridPane();
@@ -39,7 +39,7 @@ public class SettingsScreen {
         TextField nameField = new TextField(settings.getPlayerName());
         nameField.setPrefWidth(260);
 
-        CheckBox soundCheck = new CheckBox("Enable Sound Effects");
+        CheckBox soundCheck = new CheckBox("เปิดเสียงประกอบในเกม");
         soundCheck.setSelected(settings.isSoundEnabled());
 
         Slider volumeSlider = new Slider(0, 100, settings.getSoundVolume() * 100);
@@ -47,7 +47,7 @@ public class SettingsScreen {
         Label volLabel = new Label((int) volumeSlider.getValue() + "%");
         volLabel.setMinWidth(42);
         volumeSlider.valueProperty().addListener((obs, o, n) -> volLabel.setText(n.intValue() + "%"));
-        Button testSoundBtn = new Button("🔊 Test");
+        Button testSoundBtn = new Button("🔊 ทดสอบเสียง");
         testSoundBtn.getStyleClass().add("btn-emerald");
         testSoundBtn.setOnAction(e -> {
             settings.setSoundEnabled(soundCheck.isSelected());
@@ -57,14 +57,14 @@ public class SettingsScreen {
         HBox volBox = new HBox(10, volumeSlider, volLabel, testSoundBtn);
         volBox.setAlignment(Pos.CENTER_LEFT);
 
-        CheckBox animCheck = new CheckBox("Enable Board & Menu Animations");
+        CheckBox animCheck = new CheckBox("เปิด Animation กระดานและลูกเต๋า 3D");
         animCheck.setSelected(settings.isAnimationsEnabled());
 
         ComboBox<String> speedBox = new ComboBox<>();
-        speedBox.getItems().addAll("Slow (0.6x)", "Normal (1.0x)", "Fast (1.8x)");
-        if (settings.getAnimationSpeed() < 0.8) speedBox.setValue("Slow (0.6x)");
-        else if (settings.getAnimationSpeed() > 1.3) speedBox.setValue("Fast (1.8x)");
-        else speedBox.setValue("Normal (1.0x)");
+        speedBox.getItems().addAll("ช้า (0.6x)", "ปกติ (1.0x)", "เร็ว (1.8x)");
+        if (settings.getAnimationSpeed() < 0.8) speedBox.setValue("ช้า (0.6x)");
+        else if (settings.getAnimationSpeed() > 1.3) speedBox.setValue("เร็ว (1.8x)");
+        else speedBox.setValue("ปกติ (1.0x)");
         speedBox.setPrefWidth(260);
 
         ComboBox<String> resBox = new ComboBox<>();
@@ -74,25 +74,25 @@ public class SettingsScreen {
         else resBox.setValue("1366 x 768 (HD)");
         resBox.setPrefWidth(260);
 
-        grid.add(lbl("Default Player Name:"), 0, 0);
+        grid.add(lbl("ชื่อผู้เล่นเริ่มต้น:"), 0, 0);
         grid.add(nameField, 1, 0);
-        grid.add(lbl("Audio:"), 0, 1);
+        grid.add(lbl("ระบบเสียง:"), 0, 1);
         grid.add(soundCheck, 1, 1);
-        grid.add(lbl("Sound Volume:"), 0, 2);
+        grid.add(lbl("ระดับเสียง:"), 0, 2);
         grid.add(volBox, 1, 2);
-        grid.add(lbl("Animations:"), 0, 3);
+        grid.add(lbl("แอนิเมชัน:"), 0, 3);
         grid.add(animCheck, 1, 3);
-        grid.add(lbl("Animation Speed:"), 0, 4);
+        grid.add(lbl("ความเร็วแอนิเมชัน:"), 0, 4);
         grid.add(speedBox, 1, 4);
-        grid.add(lbl("Screen Resolution:"), 0, 5);
+        grid.add(lbl("ความละเอียดหน้าจอ:"), 0, 5);
         grid.add(resBox, 1, 5);
 
-        Button saveBtn = new Button("✓  SAVE & APPLY");
+        Button saveBtn = new Button("✓  บันทึกและใช้งาน");
         saveBtn.getStyleClass().add("btn-gold");
         saveBtn.setPrefWidth(200);
         SceneManager.addHoverAnimation(saveBtn);
 
-        Button backBtn = new Button("←  MAIN MENU");
+        Button backBtn = new Button("←  กลับหน้าหลัก");
         backBtn.getStyleClass().add("btn-primary");
         backBtn.setPrefWidth(180);
         SceneManager.addHoverAnimation(backBtn);
@@ -104,8 +104,8 @@ public class SettingsScreen {
             settings.setAnimationsEnabled(animCheck.isSelected());
 
             String spd = speedBox.getValue();
-            if (spd.startsWith("Slow")) settings.setAnimationSpeed(0.6);
-            else if (spd.startsWith("Fast")) settings.setAnimationSpeed(1.8);
+            if (spd.startsWith("ช้า")) settings.setAnimationSpeed(0.6);
+            else if (spd.startsWith("เร็ว")) settings.setAnimationSpeed(1.8);
             else settings.setAnimationSpeed(1.0);
 
             String res = resBox.getValue();
@@ -120,7 +120,7 @@ public class SettingsScreen {
                 SceneManager.getInstance().applyResolution(1366, 768);
             }
             SoundManager.playCoinPickup();
-            SceneManager.getInstance().showToast("Settings saved!", false);
+            SceneManager.getInstance().showToast("บันทึกการตั้งค่าเรียบร้อยแล้ว!", false);
         });
 
         backBtn.setOnAction(e -> {

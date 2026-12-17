@@ -10,7 +10,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
- * Interactive How To Play Rulebook Screen.
+ * หน้าคู่มือวิธีเล่นเกม SNAKE & TRAP (ภาษาไทย)
  */
 public class HowToPlayScreen {
 
@@ -25,36 +25,35 @@ public class HowToPlayScreen {
         card.setMaxHeight(660);
         card.getStyleClass().add("panel-card");
 
-        Label header = new Label("📜  HOW TO PLAY — SNAKE & TRAP");
+        Label header = new Label("📜  วิธีเล่นเกม SNAKE & TRAP");
         header.getStyleClass().add("section-header");
 
         VBox content = new VBox(14);
         content.setPadding(new Insets(6));
         content.getChildren().addAll(
-                ruleSection("1. Objective & 10x10 Board",
-                        "Race from Tile 1 (START) to Tile 100 (FINISH) in a classic Snake Pattern (Row 1 goes left-to-right, Row 2 goes right-to-left, alternating upwards). "
-                                + "Roll a 6-sided die on your turn. If your roll exceeds 100, you remain on your current tile. The first player to land exactly on Tile 100 wins!"),
-                ruleSection("2. 25 Strategy Cards & Starting Draft",
-                        "Before the match begins, every player drafts 5 unique cards from 25 total cards:\n"
-                                + "• TRAP CARDS (10 cards — 3 Coins): Secretly placed on tiles 2–99 (max 3 active traps per player). Opponents CANNOT see your traps until they step on them!\n"
-                                + "• LUCK CARDS (10 cards — 4 Coins): Instant buffs, extra coins, Protection shields, Dice Reroll, Teleport, and Recovery.\n"
-                                + "• SPECIAL CARDS (5 cards — 5 Coins): Game-changers including Double Trap, Steal Luck, Time Rewind, Golden Ladder, and Snake Call."),
-                ruleSection("3. Economy & Rotating Card Shop",
-                        "Everyone starts with 5 Coins. Earn coins from Coin Tiles (+2), Bonus Tiles (+3), Luck Cards, and Random Events. "
-                                + "Spend coins in the Card Shop on your turn (max 5 cards in hand, no duplicate cards). Shop stock refreshes every 3 rounds!"),
-                ruleSection("4. Dynamic Snakes, Ladders & Random Events",
-                        "Each match spawns 5 random non-overlapping Snakes and 5 Ladders. Every 3 rounds, a Random Event shakes up the board: "
-                                + "Snake Migration, Ladder Shift, Coin Rain, Treasure Hunt, Trap Storm, Lucky Day, Bad Luck, or Double Reward!"),
-                ruleSection("5. Playing with Friends over LAN / Wi-Fi",
-                        "One player clicks CREATE ROOM (with 'Host TCP Server on this PC' checked) and shares their LAN IP and 6-character Room ID. "
-                                + "Friends on the same Wi-Fi click JOIN ROOM, enter the Host's LAN IP and Room ID (or browse Public Rooms), pick unique colors, click Ready, and start!")
+                ruleSection("1. เป้าหมายและกระดาน 10×10 (100 ช่อง)",
+                        "แข่งขันเดินทางจากช่อง 1 (จุดเริ่มต้น) ไปยังช่อง 100 (เส้นชัย) แบบ Snake Pattern (แถวแรกซ้ายไปขวา แถวถัดไปขวาไปซ้ายสลับกัน) "
+                                + "ทอยลูกเต๋า 3D ในเทิร์นของตัวเอง หากแต้มเกิน 100 จะหยุดอยู่ช่องเดิม ใครเดินถึงช่อง 100 ก่อนเป็นผู้ชนะ!"),
+                ruleSection("2. ระบบการ์ด 25 ใบและการเลือกการ์ดเริ่มต้น",
+                        "ก่อนเริ่มเกม ผู้เล่นทุกคนเลือกการ์ดไม่ซ้ำกันคนละ 5 ใบ จากทั้งหมด 25 ใบ:\n"
+                                + "• การ์ดกับดัก (10 ใบ — 3 เหรียญ): แอบวางบนช่อง 2–99 (สูงสุด 3 จุด/คน) เพื่อนจะมองไม่เห็นจนกว่าจะเหยียบ!\n"
+                                + "• การ์ดโชค (10 ใบ — 4 เหรียญ): เพิ่มเหรียญ พุ่งเดินหน้า สร้างโล่กันกับดัก โล่ทอง ทอยลูกเต๋าใหม่ วาร์ป และล้างสถานะ\n"
+                                + "• การ์ดพิเศษ (5 ใบ — 5 เหรียญ): กับดักคู่, ขโมยโชค, ย้อนเวลา, สร้างบันไดทอง และเรียกงูเพิ่มบนกระดาน"),
+                ruleSection("3. เหรียญเริ่มต้นและร้านค้าการ์ด",
+                        "ทุกคนเริ่มด้วย 5 เหรียญ เก็บเพิ่มได้จากช่องเหรียญ (+2), ช่องโบนัส (+3), การ์ดโชค และเหตุการณ์สุ่ม "
+                                + "ใช้เหรียญซื้อการ์ดในร้านค้าได้ในเทิร์นของตัวเอง (ถือบนมือได้สูงสุด 5 ใบห้ามซ้ำ) ร้านค้าจะสุ่มสินค้าชุดใหม่ทุก 3 รอบ"),
+                ruleSection("4. งู บันได และเหตุการณ์สุ่มทุก 3 รอบ",
+                        "ทุกแมตช์จะสุ่มงู 5 ตัวและบันได 5 อันแบบไม่ทับกัน และทุกๆ 3 รอบจะเกิดเหตุการณ์สุ่ม 1 ใน 8 แบบ เช่น งูย้ายถิ่น, บันไดเคลื่อนย้าย, ฝนเหรียญทอง, พายุกับดัก หรือรางวัลคูณสอง!"),
+                ruleSection("5. การเล่นกับเพื่อนผ่าน LAN / Wi-Fi",
+                        "ให้ 1 คนกด 'สร้างห้อง' (ติ๊กเปิดเซิร์ฟเวอร์ TCP บนเครื่องนี้) แล้วแจ้ง LAN IP และ Room ID 6 หลักให้เพื่อน "
+                                + "เพื่อนในวง Wi-Fi เดียวกันกด 'เข้าร่วมห้อง' กรอก IP และ Room ID เลือกสีตัวละครไม่ซ้ำกัน กด 'พร้อม' แล้วเริ่มเกมได้ทันที!")
         );
 
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.setPrefHeight(480);
 
-        Button backBtn = new Button("←  BACK TO MAIN MENU");
+        Button backBtn = new Button("←  กลับหน้าหลัก");
         backBtn.getStyleClass().add("btn-gold");
         backBtn.setPrefWidth(240);
         SceneManager.addHoverAnimation(backBtn);

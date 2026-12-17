@@ -16,39 +16,37 @@ import javafx.scene.layout.*;
 import java.util.List;
 
 /**
- * In-Game Card Shop Modal Screen (Part 8):
- * Displays rotating shop stock (refreshed every 3 rounds), card prices (3/4/5),
- * current player's coin balance and hand capacity, Buy & Cancel buttons.
+ * ร้านค้าการ์ดในเกม (Thai default) พร้อมการ์ดแนวยาวและคำอธิบายใต้ภาพการ์ด
  */
 public class CardShopScreen {
 
     private final StackPane overlay;
     private final Label balanceLabel = new Label();
     private final Label handInfoLabel = new Label();
-    private final FlowPane stockGrid = new FlowPane(14, 14);
+    private final FlowPane stockGrid = new FlowPane(16, 16);
     private final Runnable onClose;
 
     public CardShopScreen(GameState state, String localPlayerId, Runnable onClose) {
         this.onClose = onClose;
         this.overlay = new StackPane();
-        this.overlay.setStyle("-fx-background-color: rgba(5, 10, 20, 0.78);");
-        this.overlay.setPadding(new Insets(24));
+        this.overlay.setStyle("-fx-background-color: rgba(5, 10, 20, 0.80);");
+        this.overlay.setPadding(new Insets(22));
 
         VBox modal = new VBox(14);
-        modal.setMaxWidth(840);
-        modal.setMaxHeight(670);
+        modal.setMaxWidth(920);
+        modal.setMaxHeight(690);
         modal.getStyleClass().add("panel-card");
 
         HBox header = new HBox(16);
         header.setAlignment(Pos.CENTER_LEFT);
-        Label title = new Label("🛒  ARCANE CARD SHOP");
+        Label title = new Label("🛒  ร้านค้าการ์ดเวทมนตร์");
         title.getStyleClass().add("section-header");
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
         balanceLabel.getStyleClass().add("room-id-badge");
         header.getChildren().addAll(title, sp, balanceLabel);
 
-        Label subtitle = new Label("Stock rotates every 3 rounds  •  Trap: 3c  |  Luck: 4c  |  Special: 5c  •  Max 5 unique cards in hand");
+        Label subtitle = new Label("สุ่มเปลี่ยนสินค้าทุก 3 รอบ  •  การ์ดกับดัก 3 เหรียญ  |  การ์ดโชค 4 เหรียญ  |  การ์ดพิเศษ 5 เหรียญ  •  ถือได้สูงสุด 5 ใบไม่ซ้ำ");
         subtitle.setStyle("-fx-text-fill: #CBD5E1; -fx-font-size: 13px;");
         handInfoLabel.setStyle("-fx-text-fill: #42A66C; -fx-font-weight: bold; -fx-font-size: 13.5px;");
 
@@ -58,7 +56,7 @@ public class CardShopScreen {
         stockScroll.setFitToWidth(true);
         VBox.setVgrow(stockScroll, Priority.ALWAYS);
 
-        Button closeBtn = new Button("✖  CANCEL / CLOSE SHOP");
+        Button closeBtn = new Button("✖  ยกเลิก / ปิดร้านค้า");
         closeBtn.getStyleClass().add("btn-primary");
         closeBtn.setPrefWidth(220);
         SceneManager.addHoverAnimation(closeBtn);
@@ -83,14 +81,14 @@ public class CardShopScreen {
 
         int coins = me != null ? me.getCoins() : 0;
         int handSize = me != null ? me.getHand().size() : 0;
-        balanceLabel.setText("🪙 " + coins + " Coins");
-        handInfoLabel.setText("Your Hand: " + handSize + " / " + Constants.MAX_HAND_SIZE
-                + (myTurn ? "  •  You may purchase cards now!" : "  •  Wait for your turn to buy."));
+        balanceLabel.setText("🪙 " + coins + " เหรียญ");
+        handInfoLabel.setText("การ์ดบนมือคุณ: " + handSize + " / " + Constants.MAX_HAND_SIZE + " ใบ"
+                + (myTurn ? "  •  สามารถซื้อการ์ดได้ตอนนี้!" : "  •  รอให้ถึงเทิร์นของคุณก่อนจึงจะซื้อได้"));
 
         stockGrid.getChildren().clear();
         List<Card> stock = state.getShopStock();
         if (stock == null || stock.isEmpty()) {
-            Label empty = new Label("Shop is sold out! Restocks at the next 3-round cycle.");
+            Label empty = new Label("สินค้าหมดแล้ว! ร้านค้าจะสุ่มเติมใหม่ในรอบถัดไป (ทุก 3 รอบ)");
             empty.setStyle("-fx-text-fill: #F5C542; -fx-font-size: 15px; -fx-font-weight: bold;");
             stockGrid.getChildren().add(empty);
             return;
@@ -102,32 +100,31 @@ public class CardShopScreen {
     }
 
     private VBox buildShopCard(Card card, Player me, boolean myTurn) {
-        VBox wrapper = new VBox(6);
+        VBox wrapper = new VBox(8);
         wrapper.setAlignment(Pos.TOP_CENTER);
-        wrapper.setPrefWidth(190);
 
-        CardView cardView = new CardView(card, CardView.Size.NORMAL, true);
+        CardView cardView = new CardView(card, CardView.Size.PORTRAIT, true);
 
         boolean canAfford = me != null && me.getCoins() >= card.getPrice();
         boolean handHasSpace = me != null && me.getHand().size() < Constants.MAX_HAND_SIZE;
         boolean alreadyOwned = me != null && me.hasCardInHand(card.getId());
 
-        Button buyBtn = new Button("BUY  (" + card.getPrice() + " 🪙)");
+        Button buyBtn = new Button("ซื้อการ์ด  (" + card.getPrice() + " 🪙)");
         buyBtn.getStyleClass().add("btn-gold");
-        buyBtn.setMaxWidth(178);
+        buyBtn.setPrefWidth(184);
 
         if (!myTurn) {
             buyBtn.setDisable(true);
-            buyBtn.setText("WAIT FOR TURN");
+            buyBtn.setText("รอเทิร์นของคุณ");
         } else if (alreadyOwned) {
             buyBtn.setDisable(true);
-            buyBtn.setText("ALREADY IN HAND");
+            buyBtn.setText("มีการ์ดนี้แล้ว");
         } else if (!handHasSpace) {
             buyBtn.setDisable(true);
-            buyBtn.setText("HAND FULL (5/5)");
+            buyBtn.setText("การ์ดเต็มมือ (5/5)");
         } else if (!canAfford) {
             buyBtn.setDisable(true);
-            buyBtn.setText("NEED " + card.getPrice() + " COINS");
+            buyBtn.setText("เหรียญไม่พอ (" + card.getPrice() + " 🪙)");
         }
 
         buyBtn.setOnAction(e -> {

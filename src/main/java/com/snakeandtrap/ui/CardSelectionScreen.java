@@ -18,9 +18,8 @@ import javafx.scene.layout.*;
 import java.util.*;
 
 /**
- * Pre-Match Card Selection Screen (Part 6):
- * Pick 5 unique cards from all 25 cards (10 Trap, 10 Luck, 5 Special) with live counter (X/5),
- * category filter tabs, full card inspector, and synchronized player confirmation tracking.
+ * หน้าเลือกการ์ด 5 ใบจาก 25 ใบ (Thai default)
+ * แสดงการ์ดขนาดแนวยาว (Portrait Trading Card) ที่มีภาพอยู่ตรงกลางและคำอธิบายอยู่ใต้ภาพการ์ด
  */
 public class CardSelectionScreen {
 
@@ -28,21 +27,19 @@ public class CardSelectionScreen {
     private final CardManager cardManager = new CardManager();
     private final Set<Integer> selectedCardIds = new LinkedHashSet<>();
 
-    private final FlowPane cardGrid = new FlowPane(14, 16);
-    private final Label counterLabel = new Label("Selected: 0 / 5");
+    private final FlowPane cardGrid = new FlowPane(16, 18);
+    private final Label counterLabel = new Label("เลือกแล้ว: 0 / 5");
     private final StackPane inspectorPreviewSlot = new StackPane();
-    private final Label inspectorTitle = new Label("Select a Card to Inspect");
-    private final Label inspectorMeta = new Label("");
-    private final Label inspectorDesc = new Label("Click any card from the 25-card gallery to inspect its ability and add or remove it from your 5-card starting deck.");
+    private final Label inspectorMeta = new Label("คลิกที่การ์ดเพื่อดูรายละเอียดขนาดใหญ่และเลือกเข้าชุด");
     private final HBox playerStatusBar = new HBox(14);
-    private final Button confirmBtn = new Button("✓  CONFIRM 5-CARD DECK");
+    private final Button confirmBtn = new Button("✓  ยืนยันชุดการ์ด 5 ใบ");
 
-    private CardType activeFilter = null; // null = ALL
+    private CardType activeFilter = null;
     private boolean confirmed = false;
 
     public CardSelectionScreen(GameState initialState) {
         root = new BorderPane();
-        root.setPadding(new Insets(16));
+        root.setPadding(new Insets(14));
 
         // Top Header & Filter Tabs
         VBox topBox = new VBox(10);
@@ -50,7 +47,7 @@ public class CardSelectionScreen {
 
         HBox titleRow = new HBox(16);
         titleRow.setAlignment(Pos.CENTER_LEFT);
-        Label heading = new Label("🃏  DRAFT YOUR STARTING DECK (CHOOSE 5 OF 25)");
+        Label heading = new Label("🃏  เลือกชุดการ์ดเริ่มต้น (เลือก 5 จาก 25 ใบ)");
         heading.getStyleClass().add("section-header");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -59,11 +56,11 @@ public class CardSelectionScreen {
 
         HBox filterRow = new HBox(10);
         filterRow.setAlignment(Pos.CENTER_LEFT);
-        Button allBtn = filterBtn("ALL (25)", null, "btn-gold");
-        Button trapBtn = filterBtn("TRAP (10)", CardType.TRAP, "btn-danger");
-        Button luckBtn = filterBtn("LUCK (10)", CardType.LUCK, "btn-emerald");
-        Button specBtn = filterBtn("SPECIAL (5)", CardType.SPECIAL, "btn-primary");
-        Button randomBtn = new Button("🎲 Quick Random 5");
+        Button allBtn = filterBtn("ทั้งหมด (25)", null, "btn-gold");
+        Button trapBtn = filterBtn("การ์ดกับดัก (10)", CardType.TRAP, "btn-danger");
+        Button luckBtn = filterBtn("การ์ดโชค (10)", CardType.LUCK, "btn-emerald");
+        Button specBtn = filterBtn("การ์ดพิเศษ (5)", CardType.SPECIAL, "btn-primary");
+        Button randomBtn = new Button("🎲 สุ่มเร็ว 5 ใบ");
         randomBtn.getStyleClass().add("btn-orange");
         randomBtn.setOnAction(e -> {
             if (confirmed) return;
@@ -74,6 +71,7 @@ public class CardSelectionScreen {
             for (int i = 0; i < Constants.STARTING_CARD_SELECTION; i++) {
                 selectedCardIds.add(all.get(i).getId());
             }
+            inspectCard(all.get(0));
             refreshGrid();
         });
         Region fSpacer = new Region();
@@ -83,27 +81,29 @@ public class CardSelectionScreen {
         topBox.getChildren().addAll(titleRow, filterRow);
         root.setTop(topBox);
 
-        // Center Scrollable 25-Card Gallery
-        cardGrid.setPadding(new Insets(14));
+        // Center Scrollable Tall Portrait 25-Card Gallery
+        cardGrid.setPadding(new Insets(16));
         cardGrid.setAlignment(Pos.TOP_LEFT);
         ScrollPane scroll = new ScrollPane(cardGrid);
         scroll.setFitToWidth(true);
         root.setCenter(scroll);
 
-        // Right Inspector + Confirm Panel
-        VBox rightPanel = new VBox(14);
-        rightPanel.setPrefWidth(295);
-        rightPanel.setPadding(new Insets(16));
+        // Right Large Portrait Preview + Confirm Panel
+        VBox rightPanel = new VBox(12);
+        rightPanel.setPrefWidth(272);
+        rightPanel.setAlignment(Pos.TOP_CENTER);
+        rightPanel.setPadding(new Insets(14));
         rightPanel.getStyleClass().add("panel-card");
-        BorderPane.setMargin(rightPanel, new Insets(12, 0, 12, 12));
+        BorderPane.setMargin(rightPanel, new Insets(10, 0, 10, 10));
 
-        Label inspHeader = new Label("CARD DETAILS");
-        inspHeader.setStyle("-fx-text-fill: #F5C542; -fx-font-weight: bold; -fx-font-size: 14px;");
-        inspectorTitle.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;");
-        inspectorTitle.setWrapText(true);
-        inspectorMeta.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #F28C28;");
-        inspectorDesc.setStyle("-fx-font-size: 13.5px; -fx-text-fill: #E2E8F0; -fx-line-spacing: 3;");
-        inspectorDesc.setWrapText(true);
+        Label inspHeader = new Label("ตัวอย่างการ์ดขนาดใหญ่");
+        inspHeader.setStyle("-fx-text-fill: #F5C542; -fx-font-weight: bold; -fx-font-size: 15px;");
+
+        inspectorPreviewSlot.setMinHeight(340);
+        inspectorPreviewSlot.setAlignment(Pos.CENTER);
+
+        inspectorMeta.setStyle("-fx-font-size: 12.5px; -fx-text-fill: #CBD5E1;");
+        inspectorMeta.setWrapText(true);
 
         Region rSpacer = new Region();
         VBox.setVgrow(rSpacer, Priority.ALWAYS);
@@ -118,11 +118,11 @@ public class CardSelectionScreen {
             SoundManager.playCardUse();
             confirmed = true;
             confirmBtn.setDisable(true);
-            confirmBtn.setText("⏳ WAITING FOR OTHERS...");
+            confirmBtn.setText("⏳ รอผู้เล่นคนอื่นยืนยัน...");
             ConnectionManager.getInstance().submitCardSelection(new ArrayList<>(selectedCardIds));
         });
 
-        rightPanel.getChildren().addAll(inspHeader, inspectorPreviewSlot, inspectorTitle, inspectorMeta, inspectorDesc, rSpacer, confirmBtn);
+        rightPanel.getChildren().addAll(inspHeader, inspectorPreviewSlot, inspectorMeta, rSpacer, confirmBtn);
         root.setRight(rightPanel);
 
         // Bottom Player Confirmation Status Bar
@@ -130,6 +130,7 @@ public class CardSelectionScreen {
         playerStatusBar.getStyleClass().add("bottom-hud-bar");
         root.setBottom(playerStatusBar);
 
+        inspectCard(cardManager.getCardById(1));
         refreshGrid();
         updateGameState(initialState);
     }
@@ -154,16 +155,16 @@ public class CardSelectionScreen {
         for (Card c : list) {
             cardGrid.getChildren().add(createCardTile(c));
         }
-        counterLabel.setText("Selected: " + selectedCardIds.size() + " / " + Constants.STARTING_CARD_SELECTION);
+        counterLabel.setText("เลือกแล้ว: " + selectedCardIds.size() + " / " + Constants.STARTING_CARD_SELECTION);
         if (!confirmed) {
             confirmBtn.setDisable(selectedCardIds.size() != Constants.STARTING_CARD_SELECTION);
         }
     }
 
     private VBox createCardTile(Card card) {
-        CardView cardView = new CardView(card, CardView.Size.NORMAL, true);
+        CardView cardView = new CardView(card, CardView.Size.PORTRAIT, true);
         boolean isSelected = selectedCardIds.contains(card.getId());
-        cardView.setSelected(isSelected, "✓ PICKED");
+        cardView.setSelected(isSelected, "✓ เลือกแล้ว");
 
         cardView.setOnMouseClicked(e -> {
             inspectCard(card);
@@ -173,7 +174,7 @@ public class CardSelectionScreen {
                 selectedCardIds.remove(card.getId());
             } else {
                 if (selectedCardIds.size() >= Constants.STARTING_CARD_SELECTION) {
-                    SceneManager.getInstance().showToast("You already selected 5 cards! Deselect one first.", true);
+                    SceneManager.getInstance().showToast("คุณเลือกครบ 5 ใบแล้ว! กดยกเลิกใบเดิมก่อนเลือกใหม่", true);
                     return;
                 }
                 selectedCardIds.add(card.getId());
@@ -185,21 +186,21 @@ public class CardSelectionScreen {
     }
 
     private void inspectCard(Card card) {
-        inspectorPreviewSlot.getChildren().setAll(new CardView(card, CardView.Size.PREVIEW, false));
-        inspectorTitle.setText(card.getName());
-        inspectorMeta.setText(card.getType().getDisplayName() + "  |  Shop Price: " + card.getPrice() + " Coins  |  Uses: " + card.getMaxUses());
-        inspectorDesc.setText(card.getDescription());
+        if (card == null) return;
+        inspectorPreviewSlot.getChildren().setAll(new CardView(card, CardView.Size.PREVIEW, true));
+        inspectorMeta.setText(card.getType().getDisplayName()
+                + "  •  ราคาในร้านค้า: " + card.getPrice() + " เหรียญ  •  ใช้ได้ " + card.getMaxUses() + " ครั้ง");
     }
 
     public void updateGameState(GameState state) {
         if (state == null || state.getPlayers() == null) return;
         playerStatusBar.getChildren().clear();
-        Label lbl = new Label("Deck Lock-in Status:");
+        Label lbl = new Label("สถานะการยืนยันการ์ด:");
         lbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #F5C542;");
         playerStatusBar.getChildren().add(lbl);
 
         for (Player p : state.getPlayers()) {
-            Label badge = new Label(p.getName() + ": " + (p.isCardsConfirmed() ? "✓ Confirmed" : "Picking..."));
+            Label badge = new Label(p.getName() + ": " + (p.isCardsConfirmed() ? "✓ ยืนยันแล้ว" : "กำลังเลือก..."));
             badge.setStyle(p.isCardsConfirmed()
                     ? "-fx-background-color: #254A3C; -fx-text-fill: #42A66C; -fx-font-weight: bold; -fx-padding: 5 12; -fx-background-radius: 12;"
                     : "-fx-background-color: #1E293B; -fx-text-fill: #CBD5E1; -fx-padding: 5 12; -fx-background-radius: 12;");

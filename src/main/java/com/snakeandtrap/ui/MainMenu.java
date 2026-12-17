@@ -57,21 +57,21 @@ public class MainMenu {
         Label title = new Label(Constants.GAME_TITLE);
         title.getStyleClass().add("title-gold");
 
-        Label tagline = new Label("Fantasy Card & Trap Board Game  •  LAN / Wi-Fi Multiplayer");
+        Label tagline = new Label("เกมกระดานงู บันได การ์ด และกับดัก  •  เล่นหลายคนผ่าน LAN / Wi-Fi");
         tagline.getStyleClass().add("subtitle-label");
 
         VBox headerBox = new VBox(4, crest, title, tagline);
         headerBox.setAlignment(Pos.CENTER);
         headerBox.setPadding(new Insets(0, 0, 10, 0));
 
-        // Required 7 Menu Buttons (Part 3)
-        Button playBtn = createMenuButton("▶  PLAY (QUICK MATCH)", "btn-gold");
-        Button friendsBtn = createMenuButton("⚔  PLAY WITH FRIENDS", "btn-emerald");
-        Button createRoomBtn = createMenuButton("🏰  CREATE ROOM", "btn-primary");
-        Button joinRoomBtn = createMenuButton("🚪  JOIN ROOM", "btn-primary");
-        Button howToPlayBtn = createMenuButton("📜  HOW TO PLAY", "btn-primary");
-        Button settingsBtn = createMenuButton("⚙  SETTINGS", "btn-primary");
-        Button exitBtn = createMenuButton("✖  EXIT", "btn-danger");
+        // Required 7 Menu Buttons (Part 3) — Thai Default
+        Button playBtn = createMenuButton("▶  เริ่มเล่นทันที (PLAY)", "btn-gold");
+        Button friendsBtn = createMenuButton("⚔  เล่นกับเพื่อนผ่าน LAN / Wi-Fi", "btn-emerald");
+        Button createRoomBtn = createMenuButton("🏰  สร้างห้อง", "btn-primary");
+        Button joinRoomBtn = createMenuButton("🚪  เข้าร่วมห้อง", "btn-primary");
+        Button howToPlayBtn = createMenuButton("📜  วิธีเล่น", "btn-primary");
+        Button settingsBtn = createMenuButton("⚙  ตั้งค่า", "btn-primary");
+        Button exitBtn = createMenuButton("✖  ออกจากเกม", "btn-danger");
 
         // Wire Actions
         playBtn.setOnAction(e -> {
@@ -120,7 +120,7 @@ public class MainMenu {
         createRoomBtn.setPrefWidth(214);
         joinRoomBtn.setPrefWidth(214);
 
-        Label footerInfo = new Label("Your LAN IP: " + NetworkConfig.getLocalLanAddress() + "  |  Java 21 + JavaFX");
+        Label footerInfo = new Label("LAN IP ของเครื่องนี้: " + NetworkConfig.getLocalLanAddress() + "  |  ภาษาไทย (ค่าเริ่มต้น)");
         footerInfo.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 12px;");
         VBox.setMargin(footerInfo, new Insets(8, 0, 0, 0));
 

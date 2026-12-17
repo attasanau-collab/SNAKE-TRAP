@@ -65,7 +65,7 @@ public final class SceneManager {
         String css = getClass().getResource("/styles/fantasy-theme.css").toExternalForm();
         this.mainScene.getStylesheets().add(css);
 
-        stage.setTitle(Constants.GAME_TITLE + " — Fantasy Multiplayer Board Game");
+        stage.setTitle(Constants.GAME_TITLE + " — เกมกระดานงูและกับดักแฟนตาซี");
         stage.setScene(mainScene);
         stage.setMinWidth(1024);
         stage.setMinHeight(680);
@@ -150,21 +150,21 @@ public final class SceneManager {
         }
 
         Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle("Connection Lost");
-        alert.setHeaderText("Disconnected from SNAKE & TRAP Server");
-        alert.setContentText(reason + "\n\nWould you like to attempt Reconnect?");
+        alert.setTitle("ขาดการเชื่อมต่อ");
+        alert.setHeaderText("การเชื่อมต่อกับเซิร์ฟเวอร์ SNAKE & TRAP ถูกตัดขาด");
+        alert.setContentText(reason + "\n\nคุณต้องการเชื่อมต่อกลับเข้าเกมอีกครั้งหรือไม่?");
 
-        ButtonType reconnectBtn = new ButtonType("Reconnect");
-        ButtonType mainMenuBtn = new ButtonType("Main Menu");
+        ButtonType reconnectBtn = new ButtonType("เชื่อมต่อใหม่");
+        ButtonType mainMenuBtn = new ButtonType("กลับหน้าหลัก");
         alert.getButtonTypes().setAll(reconnectBtn, mainMenuBtn);
 
         Optional<ButtonType> choice = alert.showAndWait();
         if (choice.isPresent() && choice.get() == reconnectBtn) {
             try {
                 ConnectionManager.getInstance().attemptReconnect();
-                showToast("Reconnecting to match...", false);
+                showToast("กำลังเชื่อมต่อกลับเข้าสู่ห้องเกม...", false);
             } catch (Exception e) {
-                showToast("Reconnect failed: " + e.getMessage(), true);
+                showToast("เชื่อมต่อใหม่ไม่สำเร็จ: " + e.getMessage(), true);
                 ConnectionManager.getInstance().shutdownAll();
                 showMainMenu();
             }

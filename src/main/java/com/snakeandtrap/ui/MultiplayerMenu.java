@@ -28,29 +28,29 @@ public class MultiplayerMenu {
         card.setMaxWidth(600);
         card.getStyleClass().add("panel-card");
 
-        Label header = new Label("⚔  PLAY WITH FRIENDS (LAN / WI-FI)");
+        Label header = new Label("⚔  เล่นกับเพื่อน (LAN / WI-FI)");
         header.getStyleClass().add("section-header");
 
-        Label desc = new Label("Host a TCP game server directly on your PC or join a friend's Room ID on the same Wi-Fi / LAN.");
+        Label desc = new Label("เปิดเซิร์ฟเวอร์ห้องเกมบนเครื่องของคุณ หรือกรอก IP และรหัสห้องเพื่อเข้าร่วมกับเพื่อนในวง Wi-Fi เดียวกัน");
         desc.setWrapText(true);
         desc.setStyle("-fx-text-fill: #CBD5E1; -fx-font-size: 14px;");
 
         HBox ipBanner = new HBox(12);
         ipBanner.setAlignment(Pos.CENTER);
         ipBanner.getStyleClass().add("panel-emerald");
-        Label ipLabel = new Label("Your Local LAN IP:  " + NetworkConfig.getLocalLanAddress() + "   |   Default Port: " + NetworkConfig.DEFAULT_PORT);
+        Label ipLabel = new Label("LAN IP ของคุณ:  " + NetworkConfig.getLocalLanAddress() + "   |   พอร์ตมาตรฐาน: " + NetworkConfig.DEFAULT_PORT);
         ipLabel.setStyle("-fx-text-fill: #F5C542; -fx-font-weight: bold; -fx-font-size: 14px;");
         ipBanner.getChildren().add(ipLabel);
 
         VBox nameBox = new VBox(6);
-        Label nameLbl = new Label("Your Display Name");
+        Label nameLbl = new Label("ชื่อผู้เล่นของคุณ");
         nameLbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #F5C542;");
         TextField nameField = new TextField(GameSettings.getInstance().getPlayerName());
-        nameField.setPromptText("Enter your player name...");
+        nameField.setPromptText("กรอกชื่อผู้เล่น...");
         nameField.textProperty().addListener((obs, o, n) -> GameSettings.getInstance().setPlayerName(n));
         nameBox.getChildren().addAll(nameLbl, nameField);
 
-        Button createBtn = new Button("🏰  CREATE ROOM (HOST)");
+        Button createBtn = new Button("🏰  สร้างห้อง (เป็น Host)");
         createBtn.getStyleClass().add("btn-gold");
         createBtn.setPrefWidth(260);
         createBtn.setPrefHeight(50);
@@ -61,7 +61,7 @@ public class MultiplayerMenu {
             SceneManager.getInstance().showCreateRoomScreen();
         });
 
-        Button joinBtn = new Button("🚪  JOIN ROOM");
+        Button joinBtn = new Button("🚪  เข้าร่วมห้อง");
         joinBtn.getStyleClass().add("btn-emerald");
         joinBtn.setPrefWidth(260);
         joinBtn.setPrefHeight(50);
@@ -75,7 +75,7 @@ public class MultiplayerMenu {
         HBox actions = new HBox(16, createBtn, joinBtn);
         actions.setAlignment(Pos.CENTER);
 
-        Button backBtn = new Button("←  BACK TO MAIN MENU");
+        Button backBtn = new Button("←  กลับหน้าหลัก");
         backBtn.getStyleClass().add("btn-primary");
         backBtn.setPrefWidth(220);
         SceneManager.addHoverAnimation(backBtn);
