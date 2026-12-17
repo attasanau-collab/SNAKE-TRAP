@@ -13,96 +13,112 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.RadialGradient;
 import javafx.scene.paint.Stop;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
+
+import java.util.Random;
 
 /**
- * Main Menu Screen (Part 3):
- * Fantasy Board Game theme with animated snakes, ladders, coins, dice background,
- * ornate SNAKE & TRAP logo, and all 7 functional menu buttons with hover animations.
+ * AAA Illuminated Fantasy Title Screen:
+ * Full-bleed 60 FPS atmospheric canvas with rotating golden astrolabe rings,
+ * floating firefly embers, stylized serpent & golden ladder artwork,
+ * and a sleek Obsidian-Glass hero launcher dock.
  */
 public class MainMenu {
 
     private final StackPane root;
     private AnimationTimer bgTimer;
+    private final double[][] embers = new double[42][5]; // x, y, vx, vy, size
 
     public MainMenu() {
         root = new StackPane();
+        Random rnd = new Random(77);
+        for (int i = 0; i < embers.length; i++) {
+            embers[i][0] = rnd.nextDouble();
+            embers[i][1] = rnd.nextDouble();
+            embers[i][2] = (rnd.nextDouble() - 0.5) * 0.015;
+            embers[i][3] = -0.012 - rnd.nextDouble() * 0.022;
+            embers[i][4] = 2.0 + rnd.nextDouble() * 4.0;
+        }
 
-        // Decorative animated Fantasy Canvas background (Snakes, Ladders, Coins, Dice)
-        Canvas bgCanvas = new Canvas(1920, 1080);
+        // Full-bleed animated background canvas
+        Canvas bgCanvas = new Canvas(1366, 768);
         bgCanvas.setManaged(false);
         root.widthProperty().addListener((obs, o, n) -> bgCanvas.setWidth(n.doubleValue()));
         root.heightProperty().addListener((obs, o, n) -> bgCanvas.setHeight(n.doubleValue()));
         startBackgroundAnimation(bgCanvas);
 
-        // Foreground Menu Layout
-        VBox centerBox = new VBox(14);
-        centerBox.setAlignment(Pos.CENTER);
-        centerBox.setMaxWidth(540);
-        centerBox.setPadding(new Insets(26, 36, 26, 36));
-        centerBox.getStyleClass().add("panel-card");
+        // Foreground Hero Composition
+        VBox heroContainer = new VBox(22);
+        heroContainer.setAlignment(Pos.CENTER);
+        heroContainer.setPadding(new Insets(28));
 
-        // Logo Emblem
-        Label crest = new Label("✦  ◆  ✦");
-        crest.setStyle("-fx-font-size: 22px; -fx-text-fill: #F5C542;");
+        // 1. Grand Embossed Emblem & Title (Floating cleanly over the astrolabe!)
+        VBox titleBlock = new VBox(6);
+        titleBlock.setAlignment(Pos.CENTER);
+
+        Label superTag = new Label("✦  ROYAL FANTASY TABLETOP  ✦");
+        superTag.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #F5C542; -fx-letter-spacing: 3px;");
 
         Label title = new Label(Constants.GAME_TITLE);
         title.getStyleClass().add("title-gold");
 
-        Label tagline = new Label("เกมกระดานงู บันได การ์ด และกับดัก  •  เล่นหลายคนผ่าน LAN / Wi-Fi");
-        tagline.getStyleClass().add("subtitle-label");
+        Label tagline = new Label("เกมกระดาน 3D งู บันได การ์ด 25 ใบ และกับดักลับ  •  LAN / Wi-Fi Multiplayer");
+        tagline.setStyle("-fx-font-size: 15px; -fx-text-fill: #E2E8F0; -fx-font-weight: bold;");
 
-        VBox headerBox = new VBox(4, crest, title, tagline);
-        headerBox.setAlignment(Pos.CENTER);
-        headerBox.setPadding(new Insets(0, 0, 10, 0));
+        titleBlock.getChildren().addAll(superTag, title, tagline);
 
-        // Required 7 Menu Buttons (Part 3) — Thai Default, zero broken emoji boxes
-        Button playBtn = createMenuButton("▶  เริ่มเล่นทันที (PLAY)", "btn-gold");
-        Button friendsBtn = createMenuButton("★  เล่นกับเพื่อนผ่าน LAN / Wi-Fi", "btn-emerald");
-        Button createRoomBtn = createMenuButton("+  สร้างห้อง", "btn-primary");
-        Button joinRoomBtn = createMenuButton("»  เข้าร่วมห้อง", "btn-primary");
-        Button howToPlayBtn = createMenuButton("?  วิธีเล่น", "btn-primary");
-        Button settingsBtn = createMenuButton("⚙  ตั้งค่า", "btn-primary");
-        Button exitBtn = createMenuButton("✕  ออกจากเกม", "btn-danger");
+        // 2. Frosted Obsidian-Glass Action Deck
+        VBox menuDeck = new VBox(14);
+        menuDeck.setAlignment(Pos.CENTER);
+        menuDeck.setMaxWidth(560);
+        menuDeck.setPadding(new Insets(24, 30, 22, 30));
+        menuDeck.getStyleClass().add("panel-card");
+
+        // Primary Hero CTAs
+        Button playBtn = makeButton("▶   เริ่มเล่นทันที (QUICK MATCH)", "btn-gold", 500, 52);
+        playBtn.setStyle("-fx-font-size: 17px;");
+
+        Button friendsBtn = makeButton("★   เล่นกับเพื่อนผ่าน LAN / WI-FI", "btn-emerald", 500, 48);
+        friendsBtn.setStyle("-fx-font-size: 15.5px;");
+
+        // Secondary 2x2 Action Grid
+        Button createRoomBtn = makeButton("+  สร้างห้องเกม", "btn-primary", 243, 44);
+        Button joinRoomBtn = makeButton("»  เข้าร่วมห้อง", "btn-primary", 243, 44);
+        HBox roomRow = new HBox(14, createRoomBtn, joinRoomBtn);
+        roomRow.setAlignment(Pos.CENTER);
+
+        Button howToPlayBtn = makeButton("?  วิธีเล่น & กติกา", "btn-primary", 243, 44);
+        Button settingsBtn = makeButton("⚙  ตั้งค่าเกม", "btn-primary", 243, 44);
+        HBox utilRow = new HBox(14, howToPlayBtn, settingsBtn);
+        utilRow.setAlignment(Pos.CENTER);
+
+        // Subtle Footer Row: LAN IP Pill + Exit Button
+        HBox bottomRow = new HBox(14);
+        bottomRow.setAlignment(Pos.CENTER);
+        bottomRow.setPadding(new Insets(6, 0, 0, 0));
+
+        Label lanPill = new Label("LAN IP: " + NetworkConfig.getLocalLanAddress() + "  •  Java 21 + 3D");
+        lanPill.setStyle("-fx-background-color: rgba(8, 14, 26, 0.85); -fx-text-fill: #94A3B8; "
+                + "-fx-font-size: 12px; -fx-padding: 7 14; -fx-background-radius: 10; "
+                + "-fx-border-color: rgba(148, 163, 184, 0.25); -fx-border-radius: 10;");
+
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+
+        Button exitBtn = makeButton("✕  ออกจากเกม", "btn-danger", 145, 36);
+        bottomRow.getChildren().addAll(lanPill, sp, exitBtn);
 
         // Wire Actions
-        playBtn.setOnAction(e -> {
-            SoundManager.playClick();
-            launchQuickMatch();
-        });
-        friendsBtn.setOnAction(e -> {
-            SoundManager.playClick();
-            stopBackground();
-            SceneManager.getInstance().showMultiplayerMenu();
-        });
-        createRoomBtn.setOnAction(e -> {
-            SoundManager.playClick();
-            stopBackground();
-            SceneManager.getInstance().showCreateRoomScreen();
-        });
-        joinRoomBtn.setOnAction(e -> {
-            SoundManager.playClick();
-            stopBackground();
-            SceneManager.getInstance().showJoinRoomScreen();
-        });
-        howToPlayBtn.setOnAction(e -> {
-            SoundManager.playClick();
-            stopBackground();
-            SceneManager.getInstance().showHowToPlayScreen();
-        });
-        settingsBtn.setOnAction(e -> {
-            SoundManager.playClick();
-            stopBackground();
-            SceneManager.getInstance().showSettingsScreen();
-        });
+        playBtn.setOnAction(e -> { SoundManager.playClick(); launchQuickMatch(); });
+        friendsBtn.setOnAction(e -> { SoundManager.playClick(); stopBackground(); SceneManager.getInstance().showMultiplayerMenu(); });
+        createRoomBtn.setOnAction(e -> { SoundManager.playClick(); stopBackground(); SceneManager.getInstance().showCreateRoomScreen(); });
+        joinRoomBtn.setOnAction(e -> { SoundManager.playClick(); stopBackground(); SceneManager.getInstance().showJoinRoomScreen(); });
+        howToPlayBtn.setOnAction(e -> { SoundManager.playClick(); stopBackground(); SceneManager.getInstance().showHowToPlayScreen(); });
+        settingsBtn.setOnAction(e -> { SoundManager.playClick(); stopBackground(); SceneManager.getInstance().showSettingsScreen(); });
         exitBtn.setOnAction(e -> {
             SoundManager.playClick();
             stopBackground();
@@ -110,45 +126,28 @@ public class MainMenu {
             Platform.exit();
         });
 
-        HBox subRow = new HBox(12, howToPlayBtn, settingsBtn);
-        subRow.setAlignment(Pos.CENTER);
-        howToPlayBtn.setPrefWidth(214);
-        settingsBtn.setPrefWidth(214);
+        menuDeck.getChildren().addAll(playBtn, friendsBtn, roomRow, utilRow, bottomRow);
+        heroContainer.getChildren().addAll(titleBlock, menuDeck);
 
-        HBox roomRow = new HBox(12, createRoomBtn, joinRoomBtn);
-        roomRow.setAlignment(Pos.CENTER);
-        createRoomBtn.setPrefWidth(214);
-        joinRoomBtn.setPrefWidth(214);
-
-        Label footerInfo = new Label("LAN IP ของเครื่องนี้: " + NetworkConfig.getLocalLanAddress() + "  |  ภาษาไทย (ค่าเริ่มต้น)");
-        footerInfo.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 12px;");
-        VBox.setMargin(footerInfo, new Insets(8, 0, 0, 0));
-
-        centerBox.getChildren().addAll(
-                headerBox,
-                playBtn,
-                friendsBtn,
-                roomRow,
-                subRow,
-                exitBtn,
-                footerInfo
-        );
-
-        root.getChildren().addAll(bgCanvas, centerBox);
+        root.getChildren().addAll(bgCanvas, heroContainer);
     }
 
-    /**
-     * Quick Match launches an embedded real TCP GameServer, creates a 4-player room,
-     * adds 1 Bot rival right away so the player can either Start immediately or invite LAN friends!
-     */
+    private Button makeButton(String text, String cls, double w, double h) {
+        Button b = new Button(text);
+        b.getStyleClass().add(cls);
+        b.setPrefWidth(w);
+        b.setPrefHeight(h);
+        SceneManager.addHoverAnimation(b);
+        return b;
+    }
+
     private void launchQuickMatch() {
         try {
             stopBackground();
             ConnectionManager cm = ConnectionManager.getInstance();
             String playerName = GameSettings.getInstance().getPlayerName();
-            cm.hostAndConnect(0, playerName); // ephemeral free port so it never collides
-            cm.createRoom(playerName + "'s Quick Match", 4, true);
-            // Add 1 rival bot after brief handshake so player can start or add more bots/friends
+            cm.hostAndConnect(0, playerName);
+            cm.createRoom("ห้องด่วนของ " + playerName, 4, true);
             new Thread(() -> {
                 try {
                     Thread.sleep(250);
@@ -157,144 +156,109 @@ public class MainMenu {
                 } catch (InterruptedException ignored) {}
             }).start();
         } catch (Exception ex) {
-            SceneManager.getInstance().showToast("Failed to start Quick Match: " + ex.getMessage(), true);
+            SceneManager.getInstance().showToast("เริ่มเกมไม่สำเร็จ: " + ex.getMessage(), true);
         }
-    }
-
-    private Button createMenuButton(String text, String styleClass) {
-        Button btn = new Button(text);
-        btn.getStyleClass().add(styleClass);
-        btn.setPrefWidth(440);
-        btn.setPrefHeight(46);
-        SceneManager.addHoverAnimation(btn);
-        return btn;
     }
 
     private void startBackgroundAnimation(Canvas canvas) {
         bgTimer = new AnimationTimer() {
+            private long last = 0;
             private double t = 0;
 
             @Override
             public void handle(long now) {
-                t += 0.016;
-                drawFantasyBackdrop(canvas, t);
+                if (last == 0) last = now;
+                double dt = Math.min(0.05, (now - last) / 1_000_000_000.0);
+                last = now;
+                t += dt;
+                drawBackdrop(canvas, t, dt);
             }
         };
         bgTimer.start();
     }
 
     private void stopBackground() {
-        if (bgTimer != null) {
-            bgTimer.stop();
-        }
+        if (bgTimer != null) bgTimer.stop();
     }
 
-    private void drawFantasyBackdrop(Canvas canvas, double t) {
+    private void drawBackdrop(Canvas canvas, double t, double dt) {
         double w = canvas.getWidth();
         double h = canvas.getHeight();
         if (w <= 0 || h <= 0) return;
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        // Rich deep navy-emerald gradient
-        gc.setFill(new RadialGradient(0, 0, w * 0.5, h * 0.45, Math.max(w, h) * 0.75, false, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#1C3B3A")),
-                new Stop(0.55, Color.web("#132238")),
-                new Stop(1, Color.web("#0A101D"))));
+        // 1. Deep Royal Obsidian-Emerald Radial Spotlight
+        gc.setFill(new RadialGradient(0, 0, w * 0.5, h * 0.34, Math.max(w, h) * 0.72, false, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.web("#194542")),
+                new Stop(0.42, Color.web("#0D2136")),
+                new Stop(1, Color.web("#050912"))));
         gc.fillRect(0, 0, w, h);
 
-        // Subtle fantasy chessboard squares in background
-        gc.setStroke(Color.web("#F5C542", 0.05));
-        gc.setLineWidth(1);
-        double grid = 76;
-        for (double x = 0; x < w; x += grid) gc.strokeLine(x, 0, x, h);
-        for (double y = 0; y < h; y += grid) gc.strokeLine(0, y, w, y);
-
-        // Decorative stylized Ladder on the left
+        // 2. Rotating Golden Astrolabe / Magic Compass behind Title
         gc.save();
-        gc.setStroke(Color.web("#F5C542", 0.25));
+        gc.translate(w * 0.5, h * 0.44);
+        gc.rotate(t * 6.0);
+        gc.setStroke(Color.web("#F5C542", 0.14));
+        gc.setLineWidth(2.0);
+        double r1 = Math.min(w, h) * 0.40;
+        double r2 = Math.min(w, h) * 0.32;
+        gc.strokeOval(-r1, -r1, r1 * 2, r1 * 2);
+        gc.setLineDashes(14, 14);
+        gc.strokeOval(-r2, -r2, r2 * 2, r2 * 2);
+        gc.setLineDashes(null);
+        for (int i = 0; i < 12; i++) {
+            double a = i * Math.PI / 6.0;
+            gc.strokeLine(Math.cos(a) * r2, Math.sin(a) * r2, Math.cos(a) * r1, Math.sin(a) * r1);
+        }
+        gc.restore();
+
+        // 3. Stylized Golden Ladder (Left Flank) & Crimson-Gold Serpent (Right Flank)
+        gc.save();
+        gc.setStroke(Color.web("#F5C542", 0.22));
         gc.setLineWidth(7);
-        double lx1 = w * 0.11, ly1 = h * 0.85, lx2 = w * 0.20, ly2 = h * 0.18;
+        double lx1 = w * 0.08, ly1 = h * 0.88, lx2 = w * 0.18, ly2 = h * 0.14;
         gc.strokeLine(lx1, ly1, lx2, ly2);
-        gc.strokeLine(lx1 + 42, ly1 + 6, lx2 + 42, ly2 + 6);
+        gc.strokeLine(lx1 + 46, ly1 + 6, lx2 + 46, ly2 + 6);
         gc.setLineWidth(5);
-        for (int i = 1; i <= 8; i++) {
-            double p = i / 9.0;
+        for (int i = 1; i <= 9; i++) {
+            double p = i / 10.0;
             double rx = lx1 + (lx2 - lx1) * p;
             double ry = ly1 + (ly2 - ly1) * p;
-            gc.strokeLine(rx, ry, rx + 42, ry + 6);
+            gc.strokeLine(rx, ry, rx + 46, ry + 6);
         }
-        gc.restore();
 
-        // Decorative sinuous Serpent on the right
-        gc.save();
-        double sx = w * 0.84;
-        double wave = Math.sin(t * 1.4) * 14;
-        gc.setStroke(Color.web("#D94B4B", 0.30));
-        gc.setLineWidth(18);
+        double sx = w * 0.87;
+        double wave = Math.sin(t * 1.6) * 16;
+        gc.setStroke(Color.web("#DC2626", 0.28));
+        gc.setLineWidth(20);
         gc.beginPath();
-        gc.moveTo(sx, h * 0.16);
-        gc.bezierCurveTo(sx - 95 + wave, h * 0.38, sx + 95 - wave, h * 0.62, sx - 25, h * 0.86);
+        gc.moveTo(sx, h * 0.15);
+        gc.bezierCurveTo(sx - 105 + wave, h * 0.38, sx + 95 - wave, h * 0.64, sx - 25, h * 0.88);
         gc.stroke();
-        gc.setStroke(Color.web("#F28C28", 0.45));
-        gc.setLineWidth(6);
+        gc.setStroke(Color.web("#F5C542", 0.42));
+        gc.setLineWidth(5);
         gc.setLineDashes(16, 16);
         gc.beginPath();
-        gc.moveTo(sx, h * 0.16);
-        gc.bezierCurveTo(sx - 95 + wave, h * 0.38, sx + 95 - wave, h * 0.62, sx - 25, h * 0.86);
+        gc.moveTo(sx, h * 0.15);
+        gc.bezierCurveTo(sx - 105 + wave, h * 0.38, sx + 95 - wave, h * 0.64, sx - 25, h * 0.88);
         gc.stroke();
         gc.setLineDashes(null);
-        // Snake head
-        gc.setFill(Color.web("#D94B4B", 0.55));
-        gc.fillOval(sx - 18, h * 0.16 - 18, 36, 36);
-        gc.setFill(Color.web("#F5C542"));
-        gc.fillOval(sx - 8, h * 0.16 - 6, 6, 6);
-        gc.fillOval(sx + 4, h * 0.16 - 6, 6, 6);
         gc.restore();
 
-        // Floating Golden Coins
-        double[][] coins = {{0.16, 0.28, 0}, {0.82, 0.78, 1.5}, {0.22, 0.72, 2.8}, {0.77, 0.26, 4.1}};
-        for (double[] c : coins) {
-            double cx = w * c[0];
-            double cy = h * c[1] + Math.sin(t * 1.8 + c[2]) * 10;
-            gc.setFill(Color.web("#F5C542", 0.28));
-            gc.fillOval(cx - 22, cy - 22, 44, 44);
-            gc.setStroke(Color.web("#F5C542", 0.6));
-            gc.setLineWidth(2);
-            gc.strokeOval(cx - 22, cy - 22, 44, 44);
-            gc.setFill(Color.web("#FFF2A6", 0.7));
-            gc.setFont(Font.font("Georgia", FontWeight.BOLD, 18));
-            gc.fillText("$", cx - 5, cy + 6);
+        // 4. Floating Golden Firefly Dust Motes
+        for (double[] e : embers) {
+            e[0] += e[2] * dt;
+            e[1] += e[3] * dt;
+            if (e[1] < -0.02) { e[1] = 1.02; e[0] = (e[0] + 0.37) % 1.0; }
+            if (e[0] < 0) e[0] += 1.0;
+            if (e[0] > 1) e[0] -= 1.0;
+            double px = e[0] * w;
+            double py = e[1] * h;
+            double sz = e[4];
+            double alpha = 0.25 + 0.35 * Math.sin(t * 2.5 + e[0] * 10);
+            gc.setFill(Color.web("#F5C542", Math.max(0.08, alpha)));
+            gc.fillOval(px - sz / 2, py - sz / 2, sz, sz);
         }
-
-        // Stylized Fantasy Dice (bottom left & top right)
-        drawFloatingDie(gc, w * 0.12, h * 0.62 + Math.cos(t * 1.3) * 8, 52, 6);
-        drawFloatingDie(gc, w * 0.86, h * 0.50 + Math.sin(t * 1.5) * 8, 48, 5);
-    }
-
-    private void drawFloatingDie(GraphicsContext gc, double cx, double cy, double size, int pips) {
-        gc.save();
-        gc.setFill(Color.web("#17243A", 0.78));
-        gc.fillRoundRect(cx - size / 2, cy - size / 2, size, size, 12, 12);
-        gc.setStroke(Color.web("#F5C542", 0.55));
-        gc.setLineWidth(2);
-        gc.strokeRoundRect(cx - size / 2, cy - size / 2, size, size, 12, 12);
-
-        gc.setFill(Color.web("#F5C542", 0.85));
-        double o = size * 0.26;
-        double r = size * 0.11;
-        if (pips == 5 || pips == 6) {
-            gc.fillOval(cx - o - r / 2, cy - o - r / 2, r, r);
-            gc.fillOval(cx + o - r / 2, cy - o - r / 2, r, r);
-            gc.fillOval(cx - o - r / 2, cy + o - r / 2, r, r);
-            gc.fillOval(cx + o - r / 2, cy + o - r / 2, r, r);
-        }
-        if (pips == 5) {
-            gc.fillOval(cx - r / 2, cy - r / 2, r, r);
-        } else if (pips == 6) {
-            gc.fillOval(cx - o - r / 2, cy - r / 2, r, r);
-            gc.fillOval(cx + o - r / 2, cy - r / 2, r, r);
-        }
-        gc.restore();
     }
 
     public Parent getRoot() {

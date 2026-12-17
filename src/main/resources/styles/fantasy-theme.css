@@ -1,299 +1,304 @@
-/* =========================================================
-   SNAKE & TRAP — Premium Fantasy Board Game JavaFX Theme
-   Palette:
-     Background: #101827
-     Primary:    #17243A
-     Secondary:  #254A3C
-     Gold:       #F5C542
-     Orange:     #F28C28
-     Red:        #D94B4B
-     Green:      #42A66C
-   ========================================================= */
+/* =========================================================================
+   SNAKE & TRAP — AAA Royal Emerald & Burnished Gold Tabletop Theme
+   ========================================================================= */
 
 .root {
-    -fx-background-color: linear-gradient(to bottom right, #0B1220, #101827 55%, #122624);
+    -fx-background-color: radial-gradient(center 50% 42%, radius 75%, #122E2F 0%, #0C1A2B 52%, #050912 100%);
     -fx-font-family: "Leelawadee UI", "Tahoma", "Segoe UI", sans-serif;
-    -fx-text-fill: #F1F5F9;
+    -fx-text-fill: #F8FAFC;
 }
 
 .label {
     -fx-text-fill: #F1F5F9;
 }
 
+/* ===== HERO TYPOGRAPHY ===== */
 .title-gold {
-    -fx-font-family: "Leelawadee UI", "Georgia", "Segoe UI", sans-serif;
-    -fx-font-size: 46px;
+    -fx-font-family: "Georgia", "Leelawadee UI", serif;
+    -fx-font-size: 54px;
     -fx-font-weight: bold;
-    -fx-text-fill: linear-gradient(to bottom, #FFF3B0, #F5C542 55%, #D9921E);
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.85), 16, 0.4, 0, 4);
+    -fx-text-fill: linear-gradient(to bottom, #FFFBE0 0%, #F8D45C 42%, #D4921D 78%, #8F5B0B 100%);
+    -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.45), 24, 0.35, 0, 0);
 }
 
 .subtitle-label {
-    -fx-font-size: 15px;
-    -fx-text-fill: #B8C7DC;
+    -fx-font-size: 14.5px;
+    -fx-text-fill: #CBD5E1;
     -fx-font-weight: bold;
 }
 
 .section-header {
-    -fx-font-family: "Leelawadee UI", "Georgia", "Segoe UI", sans-serif;
-    -fx-font-size: 23px;
+    -fx-font-family: "Leelawadee UI", "Georgia", sans-serif;
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
-    -fx-text-fill: #F5C542;
+    -fx-text-fill: linear-gradient(to bottom, #FFF3B0, #F5C542);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.75), 10, 0.3, 0, 2);
 }
 
+/* ===== OBSIDIAN GLASS & GILDED PANELS ===== */
 .panel-card {
-    -fx-background-color: rgba(23, 36, 58, 0.92);
-    -fx-background-radius: 16;
-    -fx-border-color: rgba(245, 197, 66, 0.35);
+    -fx-background-color: linear-gradient(to bottom, rgba(17, 29, 48, 0.90), rgba(9, 16, 29, 0.94));
+    -fx-background-radius: 18;
+    -fx-border-color: linear-gradient(to bottom, rgba(245, 197, 66, 0.65), rgba(245, 197, 66, 0.16));
     -fx-border-width: 1.5;
-    -fx-border-radius: 16;
+    -fx-border-radius: 18;
     -fx-padding: 18;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 18, 0.25, 0, 6);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.68), 24, 0.30, 0, 8);
+}
+
+.glass-hud {
+    -fx-background-color: linear-gradient(to bottom, rgba(13, 24, 42, 0.84), rgba(7, 13, 24, 0.90));
+    -fx-background-radius: 16;
+    -fx-border-color: linear-gradient(to bottom, rgba(245, 197, 66, 0.50), rgba(148, 163, 184, 0.15));
+    -fx-border-width: 1.3;
+    -fx-border-radius: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.60), 18, 0.28, 0, 6);
 }
 
 .panel-emerald {
-    -fx-background-color: linear-gradient(to bottom right, rgba(37, 74, 60, 0.94), rgba(23, 36, 58, 0.95));
+    -fx-background-color: linear-gradient(to bottom right, rgba(22, 62, 54, 0.88), rgba(11, 24, 38, 0.92));
     -fx-background-radius: 14;
-    -fx-border-color: rgba(66, 166, 108, 0.5);
-    -fx-border-width: 1.5;
+    -fx-border-color: rgba(66, 166, 108, 0.55);
+    -fx-border-width: 1.3;
     -fx-border-radius: 14;
-    -fx-padding: 14;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 12, 0.2, 0, 4);
+    -fx-padding: 12;
 }
 
 .top-hud-bar {
-    -fx-background-color: linear-gradient(to right, #131E33, #1B2D47, #19382E);
-    -fx-border-color: rgba(245, 197, 66, 0.45);
-    -fx-border-width: 0 0 2 0;
-    -fx-padding: 10 20 10 20;
+    -fx-background-color: linear-gradient(to bottom, rgba(11, 20, 36, 0.94), rgba(7, 13, 25, 0.88));
+    -fx-border-color: linear-gradient(to right, transparent, rgba(245, 197, 66, 0.55), transparent);
+    -fx-border-width: 0 0 1.5 0;
+    -fx-padding: 8 18 8 18;
 }
 
 .bottom-hud-bar {
-    -fx-background-color: linear-gradient(to right, #131E33, #17243A, #162E28);
-    -fx-border-color: rgba(245, 197, 66, 0.35);
-    -fx-border-width: 2 0 0 0;
-    -fx-padding: 10 20 10 20;
+    -fx-background-color: linear-gradient(to top, rgba(6, 11, 22, 0.96), rgba(11, 21, 38, 0.86));
+    -fx-border-color: linear-gradient(to right, transparent, rgba(245, 197, 66, 0.45), transparent);
+    -fx-border-width: 1.5 0 0 0;
+    -fx-padding: 8 14 10 14;
 }
 
-/* Primary & Fantasy Buttons */
+/* ===== SCULPTED METALLIC BUTTONS ===== */
 .btn-gold {
-    -fx-background-color: linear-gradient(to bottom, #F7D15C, #E09F1F);
-    -fx-text-fill: #101827;
-    -fx-font-size: 15px;
+    -fx-background-color: linear-gradient(to bottom, #FFE58A 0%, #F5C542 48%, #C98614 100%);
+    -fx-text-fill: #1A1002;
+    -fx-font-size: 14.5px;
     -fx-font-weight: bold;
     -fx-background-radius: 12;
-    -fx-border-color: #FFF0B3;
-    -fx-border-width: 1;
+    -fx-border-color: linear-gradient(to bottom, #FFFBE6, #9A6108);
+    -fx-border-width: 1.5;
     -fx-border-radius: 12;
-    -fx-padding: 11 22 11 22;
+    -fx-padding: 10 22 10 22;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.38), 12, 0.2, 0, 3);
+    -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.42), 14, 0.25, 0, 3);
 }
 .btn-gold:hover {
-    -fx-background-color: linear-gradient(to bottom, #FFE07D, #F28C28);
-    -fx-effect: dropshadow(gaussian, rgba(242, 140, 40, 0.65), 16, 0.35, 0, 4);
+    -fx-background-color: linear-gradient(to bottom, #FFF0B3 0%, #FFD054 50%, #DF961C 100%);
+    -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.72), 20, 0.35, 0, 4);
+}
+.btn-gold:pressed {
+    -fx-translate-y: 1.5;
+    -fx-background-color: linear-gradient(to bottom, #D99B20, #A66E0E);
 }
 .btn-gold:disabled {
-    -fx-opacity: 0.45;
+    -fx-opacity: 0.40;
     -fx-cursor: default;
 }
 
 .btn-emerald {
-    -fx-background-color: linear-gradient(to bottom, #358F5B, #254A3C);
-    -fx-text-fill: #F8FAFC;
+    -fx-background-color: linear-gradient(to bottom, #34A86B 0%, #1F6F49 55%, #144933 100%);
+    -fx-text-fill: #FFFFFF;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-background-radius: 12;
-    -fx-border-color: rgba(66, 166, 108, 0.75);
-    -fx-border-width: 1.2;
+    -fx-border-color: linear-gradient(to bottom, #86EFAC, #14532D);
+    -fx-border-width: 1.3;
     -fx-border-radius: 12;
     -fx-padding: 10 20 10 20;
     -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(34, 197, 94, 0.30), 12, 0.2, 0, 3);
 }
 .btn-emerald:hover {
-    -fx-background-color: linear-gradient(to bottom, #42A66C, #2C664C);
+    -fx-background-color: linear-gradient(to bottom, #42BD7C, #248557);
     -fx-border-color: #F5C542;
 }
-.btn-emerald:disabled {
-    -fx-opacity: 0.45;
-}
+.btn-emerald:pressed { -fx-translate-y: 1.5; }
+.btn-emerald:disabled { -fx-opacity: 0.40; }
 
 .btn-primary {
-    -fx-background-color: linear-gradient(to bottom, #24395C, #17243A);
-    -fx-text-fill: #F8FAFC;
-    -fx-font-size: 14px;
+    -fx-background-color: linear-gradient(to bottom, rgba(36, 56, 88, 0.92), rgba(18, 30, 52, 0.96));
+    -fx-text-fill: #F1F5F9;
+    -fx-font-size: 13.5px;
     -fx-font-weight: bold;
-    -fx-background-radius: 12;
-    -fx-border-color: rgba(245, 197, 66, 0.45);
+    -fx-background-radius: 11;
+    -fx-border-color: linear-gradient(to bottom, rgba(245, 197, 66, 0.48), rgba(148, 163, 184, 0.22));
     -fx-border-width: 1.2;
-    -fx-border-radius: 12;
-    -fx-padding: 10 20 10 20;
+    -fx-border-radius: 11;
+    -fx-padding: 9 18 9 18;
     -fx-cursor: hand;
 }
 .btn-primary:hover {
-    -fx-background-color: linear-gradient(to bottom, #2E4B78, #1E3252);
+    -fx-background-color: linear-gradient(to bottom, rgba(48, 76, 120, 0.95), rgba(24, 42, 72, 0.98));
     -fx-border-color: #F5C542;
+    -fx-text-fill: #FFF3B0;
 }
-.btn-primary:disabled {
-    -fx-opacity: 0.45;
+.btn-primary:pressed { -fx-translate-y: 1.5; }
+.btn-primary:disabled { -fx-opacity: 0.40; }
+
+.btn-orange {
+    -fx-background-color: linear-gradient(to bottom, #FB923C 0%, #EA580C 60%, #9A3412 100%);
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 11;
+    -fx-border-color: linear-gradient(to bottom, #FED7AA, #7C2D12);
+    -fx-border-width: 1.3;
+    -fx-border-radius: 11;
+    -fx-padding: 9 18 9 18;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(234, 88, 12, 0.42), 12, 0.25, 0, 3);
 }
+.btn-orange:hover {
+    -fx-background-color: linear-gradient(to bottom, #FDBA74, #F97316);
+    -fx-border-color: #FFF3B0;
+}
+.btn-orange:pressed { -fx-translate-y: 1.5; }
+.btn-orange:disabled { -fx-opacity: 0.40; }
 
 .btn-danger {
-    -fx-background-color: linear-gradient(to bottom, #D94B4B, #9E2A2B);
+    -fx-background-color: linear-gradient(to bottom, #DC2626 0%, #991B1B 70%, #6B1111 100%);
     -fx-text-fill: #FFFFFF;
-    -fx-font-size: 14px;
+    -fx-font-size: 13.5px;
     -fx-font-weight: bold;
-    -fx-background-radius: 12;
-    -fx-border-color: rgba(255, 175, 175, 0.45);
-    -fx-border-width: 1;
-    -fx-border-radius: 12;
-    -fx-padding: 10 20 10 20;
+    -fx-background-radius: 11;
+    -fx-border-color: linear-gradient(to bottom, #FCA5A5, #7F1D1D);
+    -fx-border-width: 1.2;
+    -fx-border-radius: 11;
+    -fx-padding: 8 16 8 16;
     -fx-cursor: hand;
 }
 .btn-danger:hover {
-    -fx-background-color: linear-gradient(to bottom, #EF5B5B, #B83333);
+    -fx-background-color: linear-gradient(to bottom, #EF4444, #B91C1C);
 }
+.btn-danger:pressed { -fx-translate-y: 1.5; }
 
-.btn-orange {
-    -fx-background-color: linear-gradient(to bottom, #F28C28, #C96510);
-    -fx-text-fill: #FFFFFF;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-background-radius: 12;
-    -fx-border-color: #FFD199;
-    -fx-border-width: 1;
-    -fx-border-radius: 12;
-    -fx-padding: 10 20 10 20;
-    -fx-cursor: hand;
-}
-.btn-orange:hover {
-    -fx-background-color: linear-gradient(to bottom, #FFA347, #DF7618);
-}
-
-/* Inputs */
+/* ===== FORM INPUTS ===== */
 .text-field, .combo-box {
-    -fx-background-color: #0F172A;
+    -fx-background-color: rgba(8, 14, 26, 0.92);
     -fx-text-fill: #F8FAFC;
     -fx-prompt-text-fill: #64748B;
-    -fx-border-color: rgba(245, 197, 66, 0.4);
-    -fx-border-radius: 9;
-    -fx-background-radius: 9;
+    -fx-border-color: rgba(245, 197, 66, 0.38);
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
     -fx-padding: 8 12 8 12;
     -fx-font-size: 14px;
 }
 .text-field:focused, .combo-box:focused {
     -fx-border-color: #F5C542;
+    -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.35), 10, 0.2, 0, 0);
 }
 .combo-box .list-cell {
     -fx-text-fill: #F8FAFC;
-    -fx-background-color: #0F172A;
+    -fx-background-color: #09101E;
 }
 
-/* Card Category Styling (Part 18) */
-.game-card-trap {
-    -fx-background-color: linear-gradient(to bottom right, #5B1921, #2D1219);
-    -fx-border-color: #F28C28;
-    -fx-border-width: 2;
-    -fx-border-radius: 12;
-    -fx-background-radius: 12;
-    -fx-padding: 10;
-    -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(217, 75, 75, 0.35), 10, 0.2, 0, 3);
-}
-.game-card-trap:hover {
-    -fx-border-color: #F5C542;
-    -fx-effect: dropshadow(gaussian, rgba(242, 140, 40, 0.7), 14, 0.35, 0, 3);
-}
-
-.game-card-luck {
-    -fx-background-color: linear-gradient(to bottom right, #1E4D38, #122E24);
-    -fx-border-color: #42A66C;
-    -fx-border-width: 2;
-    -fx-border-radius: 12;
-    -fx-background-radius: 12;
-    -fx-padding: 10;
-    -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(66, 166, 108, 0.35), 10, 0.2, 0, 3);
-}
-.game-card-luck:hover {
-    -fx-border-color: #F5C542;
-    -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.65), 14, 0.35, 0, 3);
-}
-
-.game-card-special {
-    -fx-background-color: linear-gradient(to bottom right, #3A2266, #1A1F47);
-    -fx-border-color: #8B5CF6;
-    -fx-border-width: 2;
-    -fx-border-radius: 12;
-    -fx-background-radius: 12;
-    -fx-padding: 10;
-    -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(124, 77, 255, 0.4), 10, 0.2, 0, 3);
-}
-.game-card-special:hover {
-    -fx-border-color: #F5C542;
-    -fx-effect: dropshadow(gaussian, rgba(139, 92, 246, 0.8), 14, 0.35, 0, 3);
-}
-
-.game-card-selected {
-    -fx-border-color: #F5C542 !important;
-    -fx-border-width: 3 !important;
-    -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.9), 18, 0.45, 0, 0) !important;
-}
-
+/* ===== AAA FOIL COLLECTIBLE CARDS ===== */
 .trading-card-portrait {
-    -fx-padding: 8;
+    -fx-padding: 7;
     -fx-background-radius: 14;
     -fx-border-radius: 14;
 }
 
+.game-card-trap {
+    -fx-background-color: linear-gradient(to bottom, #6E1D23 0%, #3A0F15 50%, #1F090E 100%);
+    -fx-border-color: linear-gradient(to bottom, #FDBA74 0%, #EA580C 55%, #7C2D12 100%);
+    -fx-border-width: 2.2;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(234, 88, 12, 0.38), 12, 0.22, 0, 4);
+}
+.game-card-trap:hover {
+    -fx-border-color: #F5C542;
+    -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.65), 16, 0.35, 0, 4);
+}
+
+.game-card-luck {
+    -fx-background-color: linear-gradient(to bottom, #1B5E43 0%, #0F3829 50%, #091F18 100%);
+    -fx-border-color: linear-gradient(to bottom, #86EFAC 0%, #22C55E 55%, #14532D 100%);
+    -fx-border-width: 2.2;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(34, 197, 94, 0.35), 12, 0.22, 0, 4);
+}
+.game-card-luck:hover {
+    -fx-border-color: #F5C542;
+    -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.65), 16, 0.35, 0, 4);
+}
+
+.game-card-special {
+    -fx-background-color: linear-gradient(to bottom, #4C1D95 0%, #271558 50%, #130D2E 100%);
+    -fx-border-color: linear-gradient(to bottom, #DDD6FE 0%, #8B5CF6 55%, #4C1D95 100%);
+    -fx-border-width: 2.2;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(139, 92, 246, 0.42), 12, 0.22, 0, 4);
+}
+.game-card-special:hover {
+    -fx-border-color: #F5C542;
+    -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.70), 16, 0.35, 0, 4);
+}
+
+.game-card-selected {
+    -fx-border-color: #FFF0A8 !important;
+    -fx-border-width: 3 !important;
+    -fx-effect: dropshadow(gaussian, rgba(245, 197, 66, 0.95), 22, 0.50, 0, 0) !important;
+}
+
 .card-desc-box {
-    -fx-background-color: rgba(10, 16, 29, 0.86);
+    -fx-background-color: linear-gradient(to bottom, rgba(8, 13, 24, 0.92), rgba(14, 22, 38, 0.95));
     -fx-background-radius: 8;
-    -fx-border-color: rgba(245, 197, 66, 0.30);
+    -fx-border-color: rgba(245, 197, 66, 0.28);
     -fx-border-width: 1;
     -fx-border-radius: 8;
 }
 
-/* Badges & Turn Banners */
+/* ===== TURN PILLS & ROOM BADGES ===== */
 .turn-banner-yours {
-    -fx-background-color: linear-gradient(to right, #2A7B4F, #42A66C);
+    -fx-background-color: linear-gradient(to right, #166534, #22C55E, #166534);
     -fx-text-fill: #FFFFFF;
-    -fx-font-size: 16px;
+    -fx-font-size: 15px;
     -fx-font-weight: bold;
-    -fx-background-radius: 20;
-    -fx-border-color: #F5C542;
-    -fx-border-width: 1.5;
-    -fx-border-radius: 20;
-    -fx-padding: 6 18 6 18;
+    -fx-background-radius: 22;
+    -fx-border-color: #FFF0B3;
+    -fx-border-width: 1.6;
+    -fx-border-radius: 22;
+    -fx-padding: 5 22 5 22;
+    -fx-effect: dropshadow(gaussian, rgba(34, 197, 94, 0.55), 14, 0.3, 0, 0);
 }
 
 .turn-banner-waiting {
-    -fx-background-color: rgba(23, 36, 58, 0.9);
+    -fx-background-color: rgba(15, 25, 42, 0.90);
     -fx-text-fill: #CBD5E1;
-    -fx-font-size: 15px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-background-radius: 20;
-    -fx-border-color: rgba(148, 163, 184, 0.4);
+    -fx-background-radius: 22;
+    -fx-border-color: rgba(148, 163, 184, 0.35);
     -fx-border-width: 1.2;
-    -fx-border-radius: 20;
-    -fx-padding: 6 18 6 18;
+    -fx-border-radius: 22;
+    -fx-padding: 5 20 5 20;
 }
 
 .room-id-badge {
-    -fx-background-color: #0D1526;
+    -fx-background-color: rgba(8, 14, 26, 0.92);
     -fx-text-fill: #F5C542;
     -fx-font-family: "Consolas", "Courier New", monospace;
-    -fx-font-size: 20px;
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
-    -fx-background-radius: 10;
+    -fx-background-radius: 12;
     -fx-border-color: #F5C542;
     -fx-border-width: 1.5;
-    -fx-border-radius: 10;
+    -fx-border-radius: 12;
     -fx-padding: 5 14 5 14;
 }
 
-/* ScrollPane & ListView — Sleek Dark Fantasy Scrollbars */
+/* ===== ULTRA-SLEEK DARK GOLD SCROLLBARS ===== */
 .scroll-pane {
     -fx-background-color: transparent;
     -fx-background: transparent;
@@ -304,15 +309,15 @@
 }
 .scroll-bar:vertical, .scroll-bar:horizontal {
     -fx-background-color: transparent;
-    -fx-pref-width: 9;
-    -fx-pref-height: 9;
+    -fx-pref-width: 7;
+    -fx-pref-height: 7;
 }
 .scroll-bar:vertical .track, .scroll-bar:horizontal .track {
-    -fx-background-color: rgba(15, 23, 42, 0.55);
+    -fx-background-color: rgba(10, 16, 30, 0.45);
     -fx-background-radius: 6;
 }
 .scroll-bar:vertical .thumb, .scroll-bar:horizontal .thumb {
-    -fx-background-color: rgba(245, 197, 66, 0.45);
+    -fx-background-color: rgba(245, 197, 66, 0.42);
     -fx-background-radius: 6;
 }
 .scroll-bar:vertical .thumb:hover, .scroll-bar:horizontal .thumb:hover {
@@ -327,12 +332,13 @@
     -fx-shape: "";
     -fx-padding: 0;
 }
+
 .list-view {
-    -fx-background-color: rgba(11, 18, 32, 0.85);
-    -fx-control-inner-background: rgba(11, 18, 32, 0.85);
-    -fx-border-color: rgba(245, 197, 66, 0.25);
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
+    -fx-background-color: rgba(8, 14, 26, 0.78);
+    -fx-control-inner-background: rgba(8, 14, 26, 0.78);
+    -fx-border-color: rgba(245, 197, 66, 0.22);
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
 }
 .list-cell {
     -fx-background-color: transparent;
@@ -341,7 +347,7 @@
     -fx-font-size: 12px;
 }
 .list-cell:filled:selected {
-    -fx-background-color: rgba(245, 197, 66, 0.22);
+    -fx-background-color: rgba(245, 197, 66, 0.20);
     -fx-text-fill: #F5C542;
 }
 

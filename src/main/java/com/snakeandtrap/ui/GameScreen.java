@@ -116,15 +116,15 @@ public class GameScreen {
 
         root.setTop(new VBox(topBar, eventBannerLabel));
 
-        // ===== LEFT SIDEBAR: DEDICATED TO PLAYERS & FRIENDS' CARD BACKS =====
-        VBox leftPanel = new VBox(10);
-        leftPanel.setPrefWidth(262);
-        leftPanel.setPadding(new Insets(12));
-        leftPanel.getStyleClass().add("panel-card");
-        BorderPane.setMargin(leftPanel, new Insets(8, 4, 6, 10));
+        // ===== LEFT SIDEBAR: FLOATING OBSIDIAN-GLASS PLAYER MEDALLIONS =====
+        VBox leftPanel = new VBox(8);
+        leftPanel.setPrefWidth(256);
+        leftPanel.setPadding(new Insets(10, 11, 10, 11));
+        leftPanel.getStyleClass().add("glass-hud");
+        BorderPane.setMargin(leftPanel, new Insets(8, 4, 6, 12));
 
-        Label leftTitle = new Label("ผู้เล่นและการ์ดของเพื่อน");
-        leftTitle.setStyle("-fx-font-size: 14.5px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
+        Label leftTitle = new Label("✦  ผู้เล่น & การ์ดของเพื่อน");
+        leftTitle.setStyle("-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
 
         ScrollPane rosterScroll = new ScrollPane(playerRosterBox);
         rosterScroll.setFitToWidth(true);
@@ -179,15 +179,15 @@ public class GameScreen {
         boardFrame.heightProperty().addListener((obs, o, n) -> resizeBoard(boardFrame));
         root.setCenter(centerBox);
 
-        // ===== RIGHT SIDEBAR: BOARD LEGEND + CLEAN WORD-WRAPPED EVENT LOG =====
-        VBox rightPanel = new VBox(10);
-        rightPanel.setPrefWidth(252);
-        rightPanel.setPadding(new Insets(12));
-        rightPanel.getStyleClass().add("panel-card");
-        BorderPane.setMargin(rightPanel, new Insets(8, 10, 6, 4));
+        // ===== RIGHT SIDEBAR: FLOATING OBSIDIAN-GLASS LEGEND + EVENT LOG =====
+        VBox rightPanel = new VBox(8);
+        rightPanel.setPrefWidth(246);
+        rightPanel.setPadding(new Insets(10, 11, 10, 11));
+        rightPanel.getStyleClass().add("glass-hud");
+        BorderPane.setMargin(rightPanel, new Insets(8, 12, 6, 4));
 
-        Label legendTitle = new Label("สัญลักษณ์บนกระดาน");
-        legendTitle.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
+        Label legendTitle = new Label("✦  สัญลักษณ์บนกระดาน");
+        legendTitle.setStyle("-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
 
         GridPane legendGrid = new GridPane();
         legendGrid.setHgap(10);
@@ -268,15 +268,14 @@ public class GameScreen {
 
         HBox diceSection = new HBox(12, dice3DView, diceButtonsCol);
         diceSection.setAlignment(Pos.CENTER_LEFT);
-        diceSection.setPrefWidth(286);
+        diceSection.setPrefWidth(282);
         diceSection.setPadding(new Insets(8, 12, 8, 10));
-        diceSection.setStyle("-fx-background-color: rgba(16, 24, 39, 0.80); -fx-background-radius: 14; "
-                + "-fx-border-color: rgba(245, 197, 66, 0.38); -fx-border-radius: 14;");
+        diceSection.getStyleClass().add("glass-hud");
 
-        // Bottom-Right: Your 5 Horizontal Cards spanning full remaining width cleanly
+        // Bottom-Right: Your 5 Sleek Horizontal Cards
         HBox handHeaderBar = new HBox(12);
         handHeaderBar.setAlignment(Pos.CENTER_LEFT);
-        myHandHeaderLabel.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
+        myHandHeaderLabel.setStyle("-fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: #F5C542;");
         Region hs = new Region();
         HBox.setHgrow(hs, Priority.ALWAYS);
 
@@ -292,9 +291,8 @@ public class GameScreen {
 
         VBox myCardsDock = new VBox(6, handHeaderBar, myCardsRow);
         myCardsDock.setAlignment(Pos.CENTER);
-        myCardsDock.setPadding(new Insets(7, 12, 7, 12));
-        myCardsDock.setStyle("-fx-background-color: rgba(16, 24, 39, 0.82); -fx-background-radius: 14; "
-                + "-fx-border-color: rgba(245, 197, 66, 0.45); -fx-border-radius: 14;");
+        myCardsDock.setPadding(new Insets(7, 14, 7, 14));
+        myCardsDock.getStyleClass().add("glass-hud");
         HBox.setHgrow(myCardsDock, Priority.ALWAYS);
 
         bottomDock.getChildren().addAll(diceSection, myCardsDock);

@@ -241,7 +241,7 @@ public class BoardCanvas extends Canvas {
     // =========================================================================
 
     private double getFocalScale() {
-        return Math.min(getWidth() * 1.38, getHeight() * 1.66);
+        return Math.min(getWidth() * 1.48, getHeight() * 1.78);
     }
 
     /**
@@ -310,7 +310,25 @@ public class BoardCanvas extends Canvas {
 
     public void render() {
         GraphicsContext gc = getGraphicsContext2D();
-        gc.clearRect(0, 0, getWidth(), getHeight());
+        double w = getWidth();
+        double h = getHeight();
+        gc.clearRect(0, 0, w, h);
+
+        // Ambient warm temple tabletop spotlight behind the 3D board
+        gc.setFill(new javafx.scene.paint.RadialGradient(0, 0, w * 0.5, h * 0.48, Math.max(w, h) * 0.58, false, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.web("#1B4643", 0.55)),
+                new Stop(0.55, Color.web("#0D1E31", 0.25)),
+                new Stop(1, Color.TRANSPARENT)));
+        gc.fillRect(0, 0, w, h);
+
+        // Subtle floating golden magic dust motes around the 3D tabletop
+        for (int i = 0; i < 18; i++) {
+            double mx = ((i * 0.173 + pulsePhase * 0.008 * (i % 2 == 0 ? 1 : -1)) % 1.0 + 1.0) % 1.0 * w;
+            double my = ((i * 0.237 - pulsePhase * 0.011) % 1.0 + 1.0) % 1.0 * h;
+            double a = 0.14 + 0.16 * Math.sin(pulsePhase + i * 1.7);
+            gc.setFill(Color.web("#F5C542", Math.max(0.05, a)));
+            gc.fillOval(mx, my, 2.8, 2.8);
+        }
 
         draw3DBoardBase(gc);
 
@@ -376,14 +394,24 @@ public class BoardCanvas extends Canvas {
                     new double[]{w.tA()[1], w.tB()[1], w.bB()[1], w.bA()[1]}, 4);
         }
 
-        // Top Deck Rim
-        gc.setFill(Color.web("#221712"));
+        // Top Deck Rim with ornate gold bevel + brass corner studs
+        gc.setFill(new LinearGradient(c0t[0], c0t[1], c2t[0], c2t[1], false, CycleMethod.NO_CYCLE,
+                new Stop(0, Color.web("#2B1B12")), new Stop(0.5, Color.web("#1C120D")), new Stop(1, Color.web("#2B1B12"))));
         gc.fillPolygon(new double[]{c0t[0], c1t[0], c2t[0], c3t[0]},
                 new double[]{c0t[1], c1t[1], c2t[1], c3t[1]}, 4);
-        gc.setStroke(Color.web("#F5C542", 0.9));
-        gc.setLineWidth(2.4);
+        gc.setStroke(Color.web("#F5C542", 0.95));
+        gc.setLineWidth(2.8);
         gc.strokePolygon(new double[]{c0t[0], c1t[0], c2t[0], c3t[0]},
                 new double[]{c0t[1], c1t[1], c2t[1], c3t[1]}, 4);
+
+        // 4 Brass Corner Rivets on the 3D board frame
+        double[][] corners = {c0t, c1t, c2t, c3t};
+        for (double[] cr : corners) {
+            gc.setFill(Color.web("#F5C542"));
+            gc.fillOval(cr[0] - 4, cr[1] - 4, 8, 8);
+            gc.setFill(Color.web("#FFFBEB"));
+            gc.fillOval(cr[0] - 2, cr[1] - 2, 3, 3);
+        }
     }
 
     private void draw3DTile(GraphicsContext gc, Tile tile) {
